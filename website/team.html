@@ -1,0 +1,176 @@
+<article class="team-guide" aria-labelledby="team-title">
+  <header class="hero">
+    <span class="eyebrow">AgriSense / Project field guide</span>
+    <h1 id="team-title">The AgriSense team</h1>
+    <p>Meet the five members behind the satellite observations, sowing advice and tools farmers use in the field.</p>
+    <img class="landscape" alt="" src="data:image/svg+xml;base64,{{landscape}}">
+  </header>
+
+  <div class="layout">
+    <section aria-labelledby="directory-title">
+      <span class="eyebrow">01 / People</span>
+      <h2 id="directory-title">Member contributions</h2>
+      <p class="intro">Open a profile for contributions, files, tests and viva topics.</p>
+
+      <details class="satellite">
+        <summary>
+          <span class="number" aria-label="Member 1">01</span>
+          <span><strong class="role">Satellite &amp; geospatial intelligence</strong><span class="blurb">Turns satellite scenes into clear, dated observations of a parcel.</span></span>
+        </summary>
+        <div class="detail">
+          <h3>Member 1 · Satellite Remote Sensing &amp; Geospatial Intelligence</h3>
+          <ul>
+            <li>Integrated Sentinel-2 L2A imagery from AWS Earth Search and Sentinel Hub.</li>
+            <li>Implemented area of interest (AOI) selection, polygon validation, raster alignment and cloud masking.</li>
+            <li>Calculated NDVI, NDMI and NDRE from satellite bands.</li>
+            <li>Developed multi-date observations and spatial field analysis.</li>
+            <li>Built the monitoring LangGraph workflow to validate quality, route results and expand the date range on retry.</li>
+          </ul>
+          <dl>
+            <dt>Files owned</dt>
+            <dd><code>agents/</code> — geo_agent.py, input_agent.py, state.py, graph.py<br>
+              <code>utils/</code> — earth_search.py, geo.py, weather.py, colormap.py, field_layers.py<br>
+              <code>scripts/validate_live_sentinel.py</code></dd>
+            <dt>Testing responsibilities</dt><dd>Cloud masking, raster alignment, AOI validation, satellite provider integration, spectral indices, weather and observation quality.</dd>
+            <dt>Viva topics</dt><dd>Remote sensing, satellite bands, STAC, vegetation indices, GIS, cloud masking, LangGraph and retry mechanisms.</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="analysis">
+        <summary>
+          <span class="number" aria-label="Member 2">02</span>
+          <span><strong class="role">AI, machine learning &amp; validation</strong><span class="blurb">Identifies crops when the seasonal evidence supports a match.</span></span>
+        </summary>
+        <div class="detail">
+          <h3>Member 2 · Artificial Intelligence, Machine Learning &amp; Scientific Validation</h3>
+          <ul>
+            <li>Matched seasonal NDVI curves against crop growth patterns.</li>
+            <li>Trained, evaluated and integrated an optional Random Forest classifier.</li>
+            <li>Implemented crop eligibility checks, confidence estimates and rejection of ambiguous matches.</li>
+            <li>Developed heuristic assessments of vegetation health and crop stress.</li>
+            <li>Combined satellite observations with weather in the AI reasoning pipeline.</li>
+            <li>Integrated Gemini report generation with a deterministic template fallback.</li>
+            <li>Validated reports to prevent unsupported agricultural claims.</li>
+          </ul>
+          <dl>
+            <dt>Files owned</dt>
+            <dd><code>agents/</code> — crop_agent.py, vision_agent.py, reasoning_agent.py, report_agent.py, report_validator.py<br>
+              <code>utils/</code> — crops.py, ml_crop_classifier.py<br>
+              <code>scripts/</code> — evaluate_pipeline.py, train_crop_classifier.py<br>
+              <code>ui/evaluation.py</code></dd>
+            <dt>Testing responsibilities</dt><dd>Crop classification, false crop identification, model evaluation, seasonal evidence, scientific safeguards, evidence quality and provenance.</dd>
+            <dt>Viva topics</dt><dd>Random Forest, supervised learning, feature extraction, phenology matching, confidence scores, heuristic algorithms, generative AI and hallucination prevention.</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="planning">
+        <summary>
+          <span class="number" aria-label="Member 3">03</span>
+          <span><strong class="role">Crop planning &amp; explainable AI</strong><span class="blurb">Connects a sowing decision to the district rule that supports it.</span></span>
+        </summary>
+        <div class="detail">
+          <h3>Member 3 · Intelligent Crop Planning &amp; Explainable AI</h3>
+          <ul>
+            <li>Built the crop planning LangGraph workflow.</li>
+            <li>Implemented district-specific Rabi and Kharif recommendations for Maharashtra.</li>
+            <li>Encoded documented ICAR-CRIDA guidance in a rule-based agricultural knowledge base.</li>
+            <li>Evaluated sowing windows by crop, location, variety, season and irrigation conditions.</li>
+            <li>Identified each field’s district and retrieved locally applicable rules.</li>
+            <li>Explained recommendations, requested missing inputs and flagged gaps in the evidence.</li>
+            <li>Developed agricultural advisories and the interactive planning interface.</li>
+          </ul>
+          <dl>
+            <dt>Files owned</dt>
+            <dd><code>agents/planning_graph.py</code><br>
+              <code>utils/</code> — crop_planner.py, maharashtra_rabi_rules.py, maharashtra_kharif_rules.py, districts.py, planning_explainer.py, advisories.py<br>
+              <code>ui/planner_view.py</code></dd>
+            <dt>Testing responsibilities</dt><dd>District identification, crop recommendations, variety scoping, sowing windows, agronomic validity and source verification.</dd>
+            <dt>Viva topics</dt><dd>Rule-based AI, expert systems, knowledge representation, inference engines, decision-making, explainable AI and conditional LangGraph workflows.</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="records">
+        <summary>
+          <span class="number" aria-label="Member 4">04</span>
+          <span><strong class="role">Field assistant, backend &amp; automation</strong><span class="blurb">Keeps planting records private and alerts farmers to field changes.</span></span>
+        </summary>
+        <div class="detail">
+          <h3>Member 4 · Intelligent Field Assistant, Backend &amp; Automation</h3>
+          <ul>
+            <li>Built a context-aware Field Assistant for questions about a specific field.</li>
+            <li>Implemented field registration, planting records and observation history.</li>
+            <li>Developed private workspaces and portable JSON import and export.</li>
+            <li>Automated field monitoring and threshold-based alerts.</li>
+            <li>Compared observations with historical readings, deduplicated alerts and handled notifications.</li>
+            <li>Implemented REST API endpoints with FastAPI.</li>
+            <li>Configured Docker containers, scheduled workflows and CI/CD infrastructure.</li>
+          </ul>
+          <dl>
+            <dt>Files owned</dt>
+            <dd><code>agents/alert_agent.py</code><br>
+              <code>utils/</code> — field_store.py, planting.py, field_assistant.py, shared_records.py, alerts.py, history.py, config.py<br>
+              <code>api/main.py</code>, <code>scripts/run_alerts.py</code><br>
+              <code>ui/</code> — fields_view.py, assistant_panel.py, session.py<br>
+              <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>.github/</code></dd>
+            <dt>Testing responsibilities</dt><dd>Field persistence, workspace isolation, assistant responses, alert conditions, planting history, API endpoints and backend integration.</dd>
+            <dt>Viva topics</dt><dd>Context-aware assistants, REST APIs, JSON, automation, threshold-based algorithms, data persistence, Docker and CI/CD.</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="interface">
+        <summary>
+          <span class="number" aria-label="Member 5">05</span>
+          <span><strong class="role">Visualization, languages &amp; integration</strong><span class="blurb">Brings maps, market prices and field reports into one workspace.</span></span>
+        </summary>
+        <div class="detail">
+          <h3>Member 5 · Interactive Data Visualization, Multilingual Interface &amp; System Integration</h3>
+          <ul>
+            <li>Built the interactive Streamlit application and unified agricultural workspace.</li>
+            <li>Implemented interactive maps, geospatial visualizations and satellite observation layers.</li>
+            <li>Developed vegetation health visualizations and dashboards for comparing fields.</li>
+            <li>Added English, Hindi and Marathi interface support.</li>
+            <li>Integrated Agmarknet market prices with crop planning results.</li>
+            <li>Generated farmer-friendly PDF reports with field boundaries and QR codes.</li>
+            <li>Developed the interactive 3D field tour and landing page.</li>
+            <li>Managed frontend integration, navigation, documentation and end-to-end usability.</li>
+          </ul>
+          <dl>
+            <dt>Files owned</dt>
+            <dd><code>ui/</code> — map_picker.py, maps.py, results.py, monitoring_view.py, observation_layers.py, sidebar.py, theme.py, language.py, workspace.py<br>
+              <code>utils/</code> — i18n.py, translations.tsv, market.py, pdfexport.py, dashboard.py<br>
+              <code>app.py</code>, <code>website/</code>, <code>assets/</code>, <code>README.md</code>, <code>CHANGELOG.md</code></dd>
+            <dt>Testing responsibilities</dt><dd>Dashboard comparison, interactive maps, multilingual functionality, market integration, PDF generation, landing page and end-to-end UI testing.</dd>
+            <dt>Viva topics</dt><dd>Data visualization, Streamlit, geospatial mapping, localization, market data integration, PDF automation and frontend-backend integration.</dd>
+          </dl>
+        </div>
+      </details>
+    </section>
+
+    <aside aria-labelledby="workflow-title">
+      <span class="eyebrow">02 / Workflow</span>
+      <h2 id="workflow-title">How the modules connect</h2>
+      <!-- workflow diagram -->
+    </aside>
+  </div>
+
+  <section class="technology" aria-labelledby="stack-title">
+    <span class="eyebrow">03 / Tools</span>
+    <h2 id="stack-title">Technology distribution</h2>
+    <dl class="stack-grid">
+      <div class="satellite"><dt>Member 1</dt><dd>Sentinel-2, STAC, NumPy, Rasterio and the LangGraph monitoring workflow</dd></div>
+      <div class="analysis"><dt>Member 2</dt><dd>Scikit-learn, Random Forest and Gemini</dd></div>
+      <div class="planning"><dt>Member 3</dt><dd>LangGraph planning workflow and rule-based AI</dd></div>
+      <div class="records"><dt>Member 4</dt><dd>FastAPI, Docker and GitHub Actions</dd></div>
+      <div class="interface"><dt>Member 5</dt><dd>Streamlit, Folium, HTML, CSS and JavaScript</dd></div>
+    </dl>
+  </section>
+
+  <footer>
+    <strong>Shared responsibilities</strong>
+    <p>All five members contribute equally to architecture discussions, research, module integration, cross-review, testing, project documentation, presentation preparation and the final demonstration.</p>
+  </footer>
+</article>

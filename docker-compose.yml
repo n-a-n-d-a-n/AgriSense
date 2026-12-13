@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]
+    volumes: [field-data:/var/lib/agrisense]
+    environment:
+      AGRISENSE_PUBLIC_URL: ${AGRISENSE_PUBLIC_URL:-http://localhost:8501}
+  api:
+    build: .
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [field-data:/var/lib/agrisense]
+volumes:
+  field-data:

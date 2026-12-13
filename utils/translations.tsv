@@ -1,0 +1,161 @@
+Plan a crop	पिकाचे नियोजन	फसल की योजना
+Monitor a field	शेताचे निरीक्षण	खेत की निगरानी
+My fields	माझी शेते	मेरे खेत
+Field workspace.	शेत कार्यक्षेत्र	खेत कार्यक्षेत्र
+Workflow	कार्यप्रवाह	कार्यप्रवाह
+Technical Settings	तांत्रिक सेटिंग्ज	तकनीकी सेटिंग्स
+Model & Report Key (Gemini)	मॉडेल आणि अहवाल किल्ली (Gemini)	मॉडल और रिपोर्ट कुंजी (Gemini)
+Gemini API Key	Gemini API किल्ली	Gemini API कुंजी
+Save Key	किल्ली जतन करा	कुंजी सहेजें
+Satellite Provider Credentials (Sentinel Hub)	उपग्रह सेवा प्रवेश (Sentinel Hub)	उपग्रह सेवा लॉगिन (Sentinel Hub)
+Client ID	क्लायंट आयडी	क्लाइंट आईडी
+Client Secret	क्लायंट गुप्त किल्ली	क्लाइंट गुप्त कुंजी
+Save Sentinel Keys	Sentinel किल्ल्या जतन करा	Sentinel कुंजियाँ सहेजें
+Clear Sentinel Keys	Sentinel किल्ल्या काढा	Sentinel कुंजियाँ हटाएँ
+Technical methodology & limits	तांत्रिक पद्धत आणि मर्यादा	तकनीकी पद्धति और सीमाएँ
+Local run history log	स्थानिक निरीक्षण इतिहास	स्थानीय निरीक्षण इतिहास
+1. Select or draw your field	1. शेत निवडा किंवा सीमा आखा	1. खेत चुनें या सीमा बनाएँ
+Field selection method	शेत निवडीची पद्धत	खेत चुनने का तरीका
+Manual map drawing	नकाशावर सीमा आखा	नक्शे पर सीमा बनाएँ
+Quick regional preset	तयार प्रादेशिक क्षेत्र	पूर्वनिर्धारित क्षेत्र
+Select preset location	तयार क्षेत्र निवडा	पूर्वनिर्धारित स्थान चुनें
+Clear selected field	शेताची निवड रद्द करा	खेत का चयन हटाएँ
+Basemap	आधार नकाशा	आधार नक्शा
+Map basemap	आधार नकाशा	आधार नक्शा
+Map layer	नकाशाचा थर	नक्शे की परत
+Workspace Access & Privacy	कार्यक्षेत्र प्रवेश आणि गोपनीयता	कार्यक्षेत्र प्रवेश और गोपनीयता
+Private workspace key	खासगी कार्यक्षेत्र किल्ली	निजी कार्यक्षेत्र कुंजी
+Open workspace	कार्यक्षेत्र उघडा	कार्यक्षेत्र खोलें
+Close workspace view	कार्यक्षेत्र बंद करा	कार्यक्षेत्र बंद करें
+New workspace key	नवीन कार्यक्षेत्र किल्ली	नई कार्यक्षेत्र कुंजी
+Show private workspace key & reopen link	खासगी किल्ली आणि पुन्हा उघडण्याची लिंक दाखवा	निजी कुंजी और दोबारा खोलने का लिंक दिखाएँ
+2. Sowing Date & Irrigation Inputs	2. पेरणीची तारीख आणि सिंचन	2. बुवाई की तारीख और सिंचाई
+Target crop season	पिकाचा हंगाम	फसल का मौसम
+Intended sowing date	नियोजित पेरणीची तारीख	प्रस्तावित बुवाई की तारीख
+Demo: Try Pune 20 Oct Rabi example	उदाहरण: पुणे 20 ऑक्टोबर रब्बी	उदाहरण: पुणे 20 अक्टूबर रबी
+Irrigation availability	सिंचनाची उपलब्धता	सिंचाई की उपलब्धता
+Rainfed	पावसावर अवलंबून	वर्षा आधारित
+Assured irrigation	खात्रीचे सिंचन	सुनिश्चित सिंचाई
+Unknown	अज्ञात	अज्ञात
+Rabi	रब्बी	रबी
+Kharif	खरीप	खरीफ
+Optional: Specify intended varieties & reference scope	ऐच्छिक: वाण आणि संदर्भ निवडा	वैकल्पिक: किस्म और संदर्भ चुनें
+Decision date	निर्णयाची तारीख	निर्णय की तारीख
+Reference sources	संदर्भ स्रोत	संदर्भ स्रोत
+3. Documented Crop Decisions for Your Field	3. शेतासाठी नोंदींवर आधारित निष्कर्ष	3. खेत के लिए दस्तावेज़ों पर आधारित निष्कर्ष
+4. Record, Save, and Monitor Your Planting	4. पेरणी नोंदवा, जतन करा आणि निरीक्षण करा	4. बुवाई दर्ज करें, सहेजें और निगरानी करें
+Fits the documented sowing window	नोंदवलेल्या पेरणी कालावधीत बसते	दर्ज बुवाई अवधि में है
+Outside the documented window	नोंदवलेल्या पेरणी कालावधीबाहेर	दर्ज बुवाई अवधि के बाहर
+Depends on irrigation or moisture	सिंचन किंवा ओलाव्यावर अवलंबून	सिंचाई या नमी पर निर्भर
+Sources differ	स्रोतांमध्ये मतभेद	स्रोतों में अंतर
+Insufficient guidance	पुरेसे मार्गदर्शन उपलब्ध नाही	पर्याप्त मार्गदर्शन उपलब्ध नहीं
+Rabi Jowar	रब्बी ज्वारी	रबी ज्वार
+Chickpea (Gram)	हरभरा	चना
+Wheat	गहू	गेहूँ
+Export pre-sowing plan (PDF / Markdown / JSON)	पेरणीपूर्व योजना निर्यात (PDF / Markdown / JSON)	बुवाई पूर्व योजना निर्यात (PDF / Markdown / JSON)
+⬇️ Download Plan (Markdown)	योजना डाउनलोड (Markdown)	योजना डाउनलोड (Markdown)
+⬇️ Download Plan (JSON)	योजना डाउनलोड (JSON)	योजना डाउनलोड (JSON)
+⬇️ Download Pre-Sowing Plan (PDF)	पेरणीपूर्व योजना डाउनलोड (PDF)	बुवाई पूर्व योजना डाउनलोड (PDF)
+📝 Record what I sowed	मी काय पेरले ते नोंदवा	मैंने क्या बोया दर्ज करें
+Actual crop planted	प्रत्यक्ष पेरलेले पीक	वास्तव में बोई गई फसल
+Actual crop name	पेरलेल्या पिकाचे नाव	बोई गई फसल का नाम
+Actual variety planted (optional)	पेरलेला वाण (ऐच्छिक)	बोई गई किस्म (वैकल्पिक)
+Actual sowing date	प्रत्यक्ष पेरणीची तारीख	वास्तविक बुवाई की तारीख
+Confirm planting record	पेरणीची नोंद निश्चित करा	बुवाई की पुष्टि करें
+Short field name	शेताचे छोटे नाव	खेत का छोटा नाम
+Private workspace key (auto-generated if blank)	खासगी किल्ली (रिकामी ठेवल्यास तयार होईल)	निजी कुंजी (खाली छोड़ने पर बनेगी)
+💾 Save field for later	शेत जतन करा	खेत सहेजें
+🔑 New private workspace key	नवीन खासगी किल्ली	नई निजी कुंजी
+🛰️ Monitor this field	या शेताचे निरीक्षण करा	इस खेत की निगरानी करें
+🌱 Open in Planner	नियोजकात उघडा	योजना में खोलें
+⬇️ Export Field JSON	शेताची JSON नोंद निर्यात करा	खेत का JSON निर्यात करें
+LangGraph execution trace (planning orchestration)	नियोजनाचा LangGraph कार्यप्रवाह	योजना का LangGraph कार्यप्रवाह
+Saved Plantings & Assessments	जतन केलेल्या पेरण्या आणि निरीक्षणे	सहेजी गई बुवाई और आकलन
+Field alert inbox	शेताच्या सूचना	खेत की सूचनाएँ
+📥 Import portable field JSON file	शेताची JSON फाइल आयात करा	खेत की JSON फाइल आयात करें
+Upload saved field JSON (.json)	शेताची जतन केलेली नोंद चढवा (.json)	सहेजा हुआ खेत अपलोड करें (.json)
+Import field package	शेताची नोंद आयात करा	खेत का रिकॉर्ड आयात करें
+Saved Imagery Assessments	जतन केलेली प्रतिमा निरीक्षणे	सहेजे गए चित्र आकलन
+Manage / remove this saved planting	जतन केलेली पेरणी व्यवस्थापित करा	सहेजी गई बुवाई प्रबंधित करें
+🗑️ Remove this planting	ही पेरणी काढा	यह बुवाई हटाएँ
+Correct inconsistent actual sowing date	चुकीची पेरणी तारीख दुरुस्त करा	गलत बुवाई तारीख सुधारें
+Corrected actual sowing date	दुरुस्त पेरणी तारीख	सही बुवाई तारीख
+Save corrected sowing date	दुरुस्त तारीख जतन करा	सही तारीख सहेजें
+📍 Field & parcel selection (click to change)	शेत निवड (बदलण्यासाठी निवडा)	खेत चयन (बदलने के लिए चुनें)
+2. Satellite Source & Observation Dates	2. उपग्रह स्रोत आणि निरीक्षणाच्या तारखा	2. उपग्रह स्रोत और अवलोकन की तारीखें
+🛰️ Satellite source & dates (click to re-run)	उपग्रह स्रोत आणि तारखा (पुन्हा तपासा)	उपग्रह स्रोत और तारीखें (दोबारा जाँचें)
+🛰️ Satellite source & observation dates (click to change or re-run analysis)	उपग्रह स्रोत आणि निरीक्षण तारखा (बदला किंवा पुन्हा तपासा)	उपग्रह स्रोत और अवलोकन तारीखें (बदलें या दोबारा जाँचें)
+Imagery Provider	प्रतिमा सेवा	चित्र प्रदाता
+Start date	सुरुवातीची तारीख	आरंभ की तारीख
+End date	शेवटची तारीख	अंतिम तारीख
+Compare selected parcels	निवडलेल्या शेतांची तुलना	चुने गए खेतों की तुलना
+Track multi-date seasonal observations (AWS Earth Search catalog)	हंगामातील अनेक तारखांची निरीक्षणे पहा (AWS Earth Search)	मौसम की कई तारीखों के अवलोकन देखें (AWS Earth Search)
+Oct 2023 Post-Monsoon window	ऑक्टोबर 2023 पावसाळ्यानंतरचा कालावधी	अक्टूबर 2023 मानसून के बाद की अवधि
+What did we learn about this field?	या शेताबद्दल काय दिसले?	इस खेत के बारे में क्या दिखा?
+Assessment overlay	निरीक्षण थर	आकलन परत
+Observed canopy trend	पिकाच्या आच्छादनातील बदल	फसल आवरण में बदलाव
+Simulated demonstration curve	प्रात्यक्षिकासाठी कृत्रिम आलेख	प्रदर्शन का कृत्रिम आलेख
+View evidence	पुरावे पहा	साक्ष्य देखें
+Full Written Field Report	शेताचा संपूर्ण अहवाल	खेत की पूरी रिपोर्ट
+⬇️ Download Markdown Report	Markdown अहवाल डाउनलोड करा	Markdown रिपोर्ट डाउनलोड करें
+⬇️ Download JSON Provenance & Data	JSON स्रोत आणि माहिती डाउनलोड करा	JSON स्रोत और डेटा डाउनलोड करें
+⬇️ Download PDF Report	PDF अहवाल डाउनलोड करा	PDF रिपोर्ट डाउनलोड करें
+💬 Ask about this field	या शेताबद्दल विचारा	इस खेत के बारे में पूछें
+Or ask your own question	किंवा तुमचा प्रश्न विचारा	या अपना प्रश्न पूछें
+Ask	विचारा	पूछें
+How this answer was obtained	उत्तर कसे मिळाले	उत्तर कैसे मिला
+What changes if I lose irrigation?	सिंचन उपलब्ध नसल्यास काय बदलते?	सिंचाई न मिले तो क्या बदलेगा?
+Why is chickpea guidance insufficient?	हरभऱ्यासाठी मार्गदर्शन अपुरे का आहे?	चने के लिए मार्गदर्शन अपर्याप्त क्यों है?
+Which image gave me this NDVI?	हा NDVI कोणत्या प्रतिमेवरून मिळाला?	यह NDVI किस चित्र से मिला?
+What is NDVI for newer observation date?	नवीन निरीक्षणाचा NDVI किती?	नए अवलोकन का NDVI क्या है?
+Verify conditions in the field.	प्रत्यक्ष शेताची पाहणी करा.	खेत में स्थिति की जाँच करें।
+Observation date	निरीक्षणाची तारीख	अवलोकन की तारीख
+Risk threshold crossed: {risk}.	जोखमीची मर्यादा ओलांडली: {risk}.	जोखिम की सीमा पार हुई: {risk}।
+NDVI was at least {margin} below baseline.	NDVI हंगामी संदर्भ मूल्यापेक्षा किमान {margin} कमी होता.	NDVI मौसमी संदर्भ मान से कम से कम {margin} नीचे था।
+high	जास्त	उच्च
+medium	मध्यम	मध्यम
+low	कमी	कम
+Listen	ऐका	सुनें
+Quick offline checks (always available without AI model):	ऑफलाइन तपासणीसाठी प्रश्न निवडा:	ऑफ़लाइन जाँच के लिए प्रश्न चुनें:
+Enter a question above or click one of the quick buttons.	वर प्रश्न लिहा किंवा एक प्रश्न निवडा.	ऊपर प्रश्न लिखें या कोई प्रश्न चुनें।
+Evaluation	मूल्यमापन	मूल्यांकन
+Classifier comparison	वर्गीकरण पद्धतींची तुलना	वर्गीकरण विधियों की तुलना
+Field report	शेत अहवाल	खेत की रिपोर्ट
+Create shareable field report	सामायिक करण्यासाठी शेत अहवाल तयार करा	साझा करने के लिए खेत की रिपोर्ट बनाएँ
+Compare the image date with the sowing date.	प्रतिमेची तारीख आणि पेरणीची तारीख तपासा.	चित्र की तारीख की तुलना बुवाई की तारीख से करें।
+Scan the QR code to view the shared record.	QR कोड स्कॅन करून सामायिक नोंद पहा.	QR कोड स्कैन करके साझा रिकॉर्ड देखें।
+Illustration only; not a satellite measurement.	फक्त प्रात्यक्षिक; उपग्रहाचे मोजमाप नाही.	केवल प्रदर्शन; उपग्रह माप नहीं।
+Show mandi price context	बाजारभाव संदर्भ पहा	मंडी भाव का संदर्भ देखें
+Show seven-day rainfall forecast	सात दिवसांचा पावसाचा अंदाज पहा	सात दिन का वर्षा पूर्वानुमान देखें
+Forecast unavailable.	अंदाज उपलब्ध नाही.	पूर्वानुमान उपलब्ध नहीं।
+Compare dated NDVI maps	तारखेनुसार NDVI नकाशांची तुलना	तारीख के अनुसार NDVI नक्शों की तुलना
+Observation dates	निरीक्षणाच्या तारखा	अवलोकन की तारीखें
+Dated pixels unavailable.	या तारखांच्या प्रतिमा उपलब्ध नाहीत.	इन तारीखों के चित्र उपलब्ध नहीं हैं।
+Kharif district coverage	खरीप जिल्हानिहाय व्याप्ती	खरीफ जिला कवरेज
+Cotton	कापूस	कपास
+Soybean	सोयाबीन	सोयाबीन
+Tur (Pigeon pea)	तूर	अरहर
+Kharif Jowar (Sorghum)	खरीप ज्वारी	खरीफ ज्वार
+Bajra (Pearl millet)	बाजरी	बाजरा
+Sugarcane	ऊस	गन्ना
+Rabi Jowar (Sorghum)	रब्बी ज्वारी	रबी ज्वार
+High risk	जास्त जोखीम	उच्च जोखिम
+Medium risk	मध्यम जोखीम	मध्यम जोखिम
+Low risk	कमी जोखीम	कम जोखिम
+Unknown risk	जोखीम अज्ञात	जोखिम अज्ञात
+Run analysis on drawn area(s)	आखलेल्या क्षेत्राचे विश्लेषण करा	चिह्नित क्षेत्र का विश्लेषण करें
+Run analysis on confirmed field ({field})	निश्चित शेताचे विश्लेषण करा ({field})	पुष्ट खेत का विश्लेषण करें ({field})
+Run analysis on {preset} preset	{preset} क्षेत्राचे विश्लेषण करा	{preset} क्षेत्र का विश्लेषण करें
+{crop} variety	{crop} वाण	{crop} की किस्म
+Why this result? — {crop} ({status})	हा निष्कर्ष का? — {crop} ({status})	यह निष्कर्ष क्यों? — {crop} ({status})
+Maharashtra 36-district Rabi coverage ({covered} / {total} districts covered)	महाराष्ट्रातील 36 जिल्ह्यांचे रब्बी मार्गदर्शन ({covered} / {total} जिल्हे)	महाराष्ट्र के 36 जिलों का रबी मार्गदर्शन ({covered} / {total} जिले)
+Streets (OSM)	रस्ते (OSM)	सड़कें (OSM)
+Satellite (Esri)	उपग्रह (Esri)	उपग्रह (Esri)
+NDVI (Vigor)	NDVI (जोम)	NDVI (हरियाली)
+None (Basemap only)	फक्त आधार नकाशा	केवल आधार नक्शा
+Confidence	जुळणीवरील विश्वास	मिलान का विश्वास
+Synthetic Raster (Mock Mode)	कृत्रिम प्रतिमा (प्रात्यक्षिक)	कृत्रिम चित्र (प्रदर्शन)
+AWS Earth Search (Public Open Data / Live Sentinel-2 COGs)	AWS Earth Search (खुला डेटा / प्रत्यक्ष Sentinel-2 COGs)	AWS Earth Search (खुला डेटा / वास्तविक Sentinel-2 COGs)
+Sentinel Hub Process API (OAuth Live)	Sentinel Hub Process API (प्रत्यक्ष OAuth)	Sentinel Hub Process API (वास्तविक OAuth)
+CRIDA Sec 1.12 + MPKV Variety Guidance	CRIDA विभाग 1.12 + MPKV वाण मार्गदर्शन	CRIDA खंड 1.12 + MPKV किस्म मार्गदर्शन
+CRIDA Sec 1.12 Baseline Only	फक्त CRIDA विभाग 1.12	केवल CRIDA खंड 1.12

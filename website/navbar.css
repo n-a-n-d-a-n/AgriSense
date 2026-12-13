@@ -1,0 +1,32 @@
+.agri-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: var(--bar, 68px);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.agri-navbar a { color: #48584a; text-decoration: none; }
+.agri-navbar a:focus-visible { outline: 3px solid #54804d; outline-offset: 3px; }
+.agri-navbar .brand { display: flex; align-items: center; gap: .55rem; color: #183528; font-size: 1.35rem; font-weight: 650; letter-spacing: -.065em; }
+.agri-navbar .tour-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem clamp(.75rem, 1.4vw, 1.5rem); }
+.agri-navbar .tour-links a { font-size: .86rem; white-space: nowrap; }
+.agri-navbar .tour-picker { anchor-name: --tour-picker; border: 0; padding: 0; background: none; color: #214d37; font-family: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.agri-navbar .tour-picker:focus-visible { outline: 2px solid #54804d; outline-offset: 3px; }
+.agri-navbar #tour-index { box-sizing: border-box; width: min(23rem, 94vw); max-height: 70svh; overflow: auto; border: 1px solid #bdc9b8; border-radius: .8rem; padding: 1rem; background: #fbfaf4; color: #214d37; box-shadow: 0 .6rem 2rem #18352826; }
+@supports (top: anchor(bottom)) {
+  .agri-navbar #tour-index { position-anchor: --tour-picker; inset: auto; top: calc(anchor(bottom) + .5rem); left: clamp(3vw, anchor(left),  max(3vw, 97vw - 23rem)); margin: 0; }
+}
+.agri-navbar #tour-index small { font: .72rem/1.5 ui-monospace, monospace; }
+.agri-navbar #tour-index ol { columns: 2; margin: .6rem 0 0; padding: 0; list-style-position: inside; list-style-type: decimal-leading-zero; }
+.agri-navbar #tour-index li { break-inside: avoid; font-size: .73rem; color: #61755c; }
+.agri-navbar #tour-index a { display: inline-block; padding-block: .4rem; }
+@media (max-width: 360px) { .agri-navbar #tour-index ol { columns: 1; } }
+.agri-navbar .tour-links a:hover, .agri-navbar a[aria-current] { color: #183528; text-decoration: underline; text-underline-offset: .35em; }
+.agri-navbar .launch { display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap; border: 1px solid #aab9a7; border-radius: 2rem; padding: .65rem 1rem; font-size: .85rem; font-weight: 550; }
+.agri-navbar .launch:hover { background: #e8ecdf; }
+@media (max-width: 720px) {
+  .agri-navbar { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding-block: .6rem; }
+  .agri-navbar .launch { grid-column: 2; grid-row: 1; }
+  .agri-navbar .tour-links { grid-column: 1 / -1; }
+}

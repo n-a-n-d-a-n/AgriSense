@@ -1,0 +1,19 @@
+name: Saved field alerts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 1 * * *'
+permissions:
+  contents: read
+jobs:
+  monitor:
+    # Opt in on a trusted persistent runner sharing the app's data volume.
+    if: vars.ENABLE_FIELD_ALERTS == 'true'
+    runs-on: [self-hosted, agrisense]
+    env:
+      AGRISENSE_DATA_DIR: ${{ vars.AGRISENSE_DATA_DIR }}
+      AGRISENSE_TEMPLATE_REPORT_ONLY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r requirements.txt
+      - run: python -m scripts.run_alerts

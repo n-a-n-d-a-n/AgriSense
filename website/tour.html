@@ -1,0 +1,168 @@
+<div class="tour">
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header>
+    {{navbar}}
+  </header>
+  <div>
+    <div class="story" role="region" aria-label="How AgriSense works">
+      <figure class="instrument" aria-label="Illustrative three-dimensional farm landscape">
+        <div class="visual">
+          <div class="figure-top micro"><span><i></i> Field model</span><span>FIG. 01</span></div>
+          <div class="report-sheet" aria-hidden="true">
+            <strong>AGRISENSE / FIELD NOTE</strong>
+            <div class="report-parcel"></div>
+            <div class="report-footer"><span>Sample parcel<br>Observed 20 Feb 2024</span>{{sample_qr}}</div>
+          </div>
+          <canvas aria-hidden="true"></canvas>
+          <svg class="district-scene" viewBox="0 0 510 400" aria-hidden="true"><use href="#district-centers"/></svg>
+          <div class="scene-caption micro" aria-hidden="true"></div>
+          <noscript><p class="fallback">Field study · Maharashtra</p></noscript>
+          <div class="readout micro"><span id="layer">01 / Terrain</span><span>Illustration</span></div>
+        </div>
+      </figure>
+      <div class="chapters">
+        <section id="plan" data-layer="Terrain">
+          <div class="copy">
+            <p class="eyebrow"><b>01</b> Pre-sowing intelligence</p>
+            <h1>Know your<br><em>ground.</em></h1>
+            <p class="description">Choose a field in Maharashtra. Compare its documented Kharif and Rabi sowing windows before the first seed goes in.</p>
+            <a class="action" data-view="Plan a crop" href="#workspace">Plan a crop <span aria-hidden="true">↓</span></a>
+            <a class="scroll micro" href="#monitor"><span aria-hidden="true">↓</span> Scroll to observe</a>
+          </div>
+        </section>
+        <section id="monitor" data-layer="Canopy vigor">
+          <div class="copy">
+            <p class="eyebrow"><b>02</b> Satellite observations</p>
+            <h2>Read the<br><em>canopy.</em></h2>
+            <p class="description">See where vigor varies across your parcel. Inspect a dated Sentinel‑2 observation and the quality of the pixels behind it.</p>
+            <a class="action" data-view="Monitor a field" href="#workspace">Monitor a field <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="fields" data-layer="Parcel boundary">
+          <div class="copy">
+            <p class="eyebrow"><b>03</b> Field records</p>
+            <h2>Keep the<br><em>whole story.</em></h2>
+            <p class="description">Return to a saved planting, revisit its assessments, and keep a backup of the field you know.</p>
+            <a class="action" data-view="My fields" href="#workspace">Open my fields <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="moisture" data-layer="Canopy moisture">
+          <div class="copy">
+            <p class="eyebrow"><b>04</b> Canopy moisture</p>
+            <h2>Look beyond<br><em>the green.</em></h2>
+            <p class="description">Two equally green crop strips can hold different amounts of water in their leaves. Compare the moisture index (NDMI) across a clear satellite image.</p>
+            <a class="action" data-view="Monitor a field" href="#workspace">Inspect field indices <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="clouds" data-layer="Cloud mask">
+          <div class="copy">
+            <p class="eyebrow"><b>05</b> Observation quality</p>
+            <h2>Mind the<br><em>clouds.</em></h2>
+            <p class="description">A cloud hides the crop below it, and its shadow changes what the sensor sees. Check how much of your parcel is still usable after those pixels are excluded.</p>
+            <a class="action" data-view="Monitor a field" href="#workspace">Check image quality <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="scouting" data-layer="Scouting flags">
+          <div class="copy">
+            <p class="eyebrow"><b>06</b> Field alerts</p>
+            <h2>Walk the<br><em>field.</em></h2>
+            <p class="description">A change in a saved planting’s readings can prompt a closer look. Review the alert in your field inbox, then check the crop on the ground.</p>
+            <a class="action" data-view="My fields" href="#workspace">Review field alerts <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
+        <section id="season" data-layer="Seasonal change">
+          <div class="copy">
+            <p class="eyebrow"><b>07</b> Seasonal change</p>
+            <h2>Watch a<br><em>season turn.</em></h2>
+            <p class="description">Follow the same crop strips from emergence through peak canopy to senescence. In the monitor, compare dated Earth Search observations to see which changes the images actually capture.</p>
+            <a class="action" data-view="Monitor a field" href="#workspace">Track observations ↓</a>
+          </div>
+        </section>
+        <section id="matching" data-layer="Crop matching">
+          <div class="copy">
+            <p class="eyebrow"><b>08</b> Crop matching</p>
+            <h2>Compare the<br><em>curves.</em></h2>
+            <p class="description">Plot the field’s vegetation readings against a reference crop’s growth pattern. Similar curves suggest a candidate; too few clear observations can leave the crop unidentified.</p>
+            <a class="action" data-view="Monitor a field" href="#workspace">Explore crop matching ↓</a>
+          </div>
+        </section>
+        <section id="irrigation" data-layer="Irrigation planning">
+          <div class="copy">
+            <p class="eyebrow"><b>09</b> Water and sowing</p>
+            <h2>One crop,<br><em>two windows.</em></h2>
+            <p class="description">For chickpea in Solapur, the documented rainfed window is 25 September–15 October. With assured irrigation it shifts to 20 October–20 November. Compare the water regimes documented for your district.</p>
+            <a class="action" data-view="Plan a crop" href="#workspace">Compare sowing windows ↓</a>
+          </div>
+        </section>
+        <section id="districts" data-layer="District coverage">
+          <div class="copy">
+            <p class="eyebrow"><b>10</b> District coverage</p>
+            <h2>Zoom out to<br><em>Maharashtra.</em></h2>
+            <p class="description">Each dot is a district. Filled dots have sowing rules in both seasons; half-filled dots have one. An empty dot marks a gap in the records, not a verdict on what can grow.</p>
+            <a class="action" href="#atlas">Read the district atlas ↓</a>
+          </div>
+        </section>
+        <section id="weather" data-layer="Seven-day forecast">
+          <div class="copy">
+            <p class="eyebrow"><b>11</b> Weather outlook</p>
+            <h2>Look a<br><em>week ahead.</em></h2>
+            <p class="description">Scroll through an illustrated week of sun and rain. Open the planner for your parcel’s seven-day forecast and compare expected rainfall with your intended sowing date.</p>
+            <a class="action" data-view="Plan a crop" href="#workspace">Check the forecast ↓</a>
+          </div>
+        </section>
+        <section id="report" data-layer="Field report">
+          <div class="copy">
+            <p class="eyebrow"><b>12</b> Field reports</p>
+            <h2>Take the field<br><em>with you.</em></h2>
+            <p class="description">Carry the parcel outline and observation date onto a one-page report. From a saved planting, create a PDF whose QR code opens a read-only field snapshot.</p>
+            <a class="action" data-view="My fields" href="#workspace">Create a field report ↓</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="spread" id="features" aria-labelledby="features-title">
+    <p class="eyebrow"><b>13</b> Field toolkit</p>
+    <h2 id="features-title">From sowing<br><em>to scouting.</em></h2>
+    <div class="feature-grid">
+      <article><small>01 / Calendar</small><h3>Plan a crop</h3><p>Compare sowing windows with the district, season and irrigation regime that each source actually covers.</p></article>
+      <article><small>02 / Imagery</small><h3>Monitor a field</h3><p>Compare dated canopy readings. Inspect which pixels changed and which were obscured.</p></article>
+      <article><small>03 / Notebook</small><h3>My fields</h3><p>Keep planting dates separate from image dates. Share a one-page report with a read-only record link.</p></article>
+      <article><small>04 / Observations</small><h3>Field alerts</h3><p>Review threshold crossings from scheduled checks in your private field inbox.</p></article>
+      <article><small>05 / Language</small><h3 lang="mr">मराठी <span aria-hidden="true">/</span> <span lang="hi">हिन्दी</span></h3><p>Read evaluated plan summaries and alerts in Marathi or Hindi. The dates and numbers stay the same.</p></article>
+      <article><small>06 / Questions</small><h3>Field Assistant</h3><p>Ask which image produced an NDVI reading or how irrigation changes the calendar comparison.</p></article>
+    </div>
+  </section>
+  <section class="spread" id="architecture" aria-labelledby="architecture-title">
+    <p class="eyebrow"><b>14</b> Inside the application</p>
+    <h2 id="architecture-title">Two paths.<br><em>Traceable evidence.</em></h2>
+    <div class="pipelines" aria-label="LangGraph architecture">
+      <article><small>Planning graph</small><ol><li>Locate district</li><li>Retrieve seasonal rules</li><li>Evaluate or record gap</li><li>Explain with sources</li></ol></article>
+      <article><small>Monitoring graph</small><ol><li>Retrieve scene</li><li>Check pixels or retry</li><li>Assess canopy &amp; weather</li><li>Validate report</li></ol></article>
+    </div>
+  </section>
+  <section class="spread" id="atlas" aria-labelledby="atlas-title">
+    <div class="atlas-grid">
+      <div><p class="eyebrow"><b>15</b> Maharashtra / district atlas</p>
+        <h2 id="atlas-title">Where the<br><em>rules apply.</em></h2>
+        <p class="description">{{coverage_summary}} Coverage means at least one documented crop and water regime, not every crop.</p>
+        <p class="micro">● Both seasons &nbsp; ◐ One season &nbsp; ○ Evidence gap</p>
+      </div>
+      <figure class="atlas-map">{{coverage_svg}}<figcaption>Approximate district centers · schematic, not survey boundaries</figcaption></figure>
+    </div>
+    <details><summary>Read the district coverage table</summary>{{coverage_table}}</details>
+  </section>
+  <section class="spread" id="benchmark" aria-labelledby="benchmark-title">
+    <p class="eyebrow"><b>16</b> Evaluation / synthetic holdout</p>
+    <h2 id="benchmark-title">A benchmark,<br><em>with limits.</em></h2>
+    <div class="benchmarks">{{benchmark}}</div>
+    <p class="description">Both methods see the same held-out demo curves. These scores do not measure accuracy on farmers’ fields.</p>
+    <a class="launch" data-view="Evaluation" href="#workspace">Explore evaluation ↓</a>
+  </section>
+  <section class="spread invitation" id="demo" aria-labelledby="demo-title">
+    <p class="eyebrow">AgriSense / working demo</p>
+    <h2 id="demo-title">Start with <em>one field.</em></h2>
+    <p class="description">Try a regional preset, draw your own parcel, or reopen a planting. No API key is needed.</p>
+    <a class="action" data-view="Plan a crop" href="#workspace">Try the live workspace ↓</a>
+  </section>
+</div>
