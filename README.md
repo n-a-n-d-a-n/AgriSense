@@ -1,137 +1,517 @@
+<div align="center">
+
 # AgriSense
 
-AgriSense is a Streamlit workspace for Maharashtra farmers to compare documented
-sowing windows, record what they planted, and inspect dated satellite observations.
+### A Multi-Agent, Scientifically Guarded Framework for Satellite-Based Crop Monitoring and Pre-Sowing Planning in Maharashtra
 
-## Run locally
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-176B55)
+![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)
+![Sentinel-2](https://img.shields.io/badge/Imagery-Sentinel--2%20L2A-2D6A4F)
+![Docker](https://img.shields.io/badge/Deployment-Docker-2496ED?logo=docker&logoColor=white)
 
-Use Python 3.11 in a virtual environment:
+**Plan before sowing. Monitor after planting. Understand the evidence behind every recommendation.**
 
-```sh
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
-```
+[Features](#key-features) · [Architecture](#system-architecture) · [Installation](#getting-started) · [API](#rest-api) · [Testing](#testing-and-evaluation) · [Team](#team-contributions)
 
-Open `http://localhost:8501`. The scroll-driven 3D field tour and working tools share
-one page. Select **Workspace** to skip the tour. No API keys are required.
+</div>
 
-## Features and evidence
+---
 
-- **Plan a crop:** choose a polygon or regional preset, intended sowing date,
-  variety and irrigation. The Maharashtra Rabi coverage table lists all **36**
-  districts; **33** have rules, while Yavatmal, Mumbai City and Mumbai Suburban
-  have explicit gaps. Source IDs distinguish district evidence from regional
-  rules and variety-specific guidance. The Pune regression reference preserves
-  blank cells and conflicting windows rather than filling them in.
-- **Monitor a field:** select AWS Earth Search for keyless Sentinel-2 L2A STAC/COG
-  retrieval. Review clear-pixel quality, observation dates, NDVI and, where bands
-  support them, NDMI and NDRE. Seasonal observations can support crop matching;
-  sparse, ambiguous or non-agricultural evidence can withhold a label. A
-  separate synthetic demonstration works offline. Map basemaps require internet.
-- **Kharif calendars:** the app transcribes unambiguous Section 1.12 crop and
-  irrigation cells from 21 district PDFs, for cotton, soybean, tur, jowar, bajra
-  and Adsali sugarcane where documented. The other districts and unsupported
-  regimes remain evidence gaps. A gap is not evidence of unsuitability.
-- **Forecast and market context:** optionally view seven forecast days and compare
-  Agmarknet modal prices in INR/quintal for crops that fit the window. Set
-  `DATA_GOV_IN_API_KEY` for live quotes; otherwise the UI labels sample figures.
-- **Languages and reports:** choose English, Marathi or Hindi in the sidebar.
-  Plan summaries and alerts use deterministic templates. The one-page field PDF
-  includes a parcel outline and QR for a read-only snapshot. Send the downloaded
-  PDF as a WhatsApp document. Font: Noto Sans Devanagari, SIL Open Font License;
-  see `assets/fonts/OFL.txt`.
-- **My fields:** confirm an actual planting, save it under a private workspace key,
-  reopen its assessment history, or export/import a portable planting JSON.
-  A workspace key grants access to its records. Local data defaults to `data/`;
-  set `AGRISENSE_DATA_DIR` to use another directory.
-- **Field Assistant:** ask about a planning decision, compare irrigation scenarios,
-  or inspect the source of an NDVI value. Preset questions work offline. Reports
-  and answers distinguish farmer-entered facts, observations and estimates.
-- **Scientific safeguards:** satellite patterns are not a laboratory diagnosis,
-  a chemical prescription, or proof that weather caused damage. Check the field
-  and consult an agronomist before acting on an interpretation.
+## Overview
 
-## Architecture
+AgriSense is a farmer-oriented agricultural decision-support and remote-sensing research prototype for Maharashtra, India. It combines documented agronomic rules, satellite-derived vegetation indices, weather context, machine learning, explainable AI and a persistent field workspace.
+
+Unlike an approach that simply predicts a crop from a single satellite image or asks a language model to recommend a crop, AgriSense separates **pre-sowing planning** from **post-planting monitoring**. Two conditional LangGraph workflows use structured evidence, explicit uncertainty and validation rules to generate traceable outputs.
+
+The project is an Engineering Design & Innovation (ED&I) team project. It is intended to support informed field inspection and planning, not to replace professional agronomic advice or laboratory diagnosis.
+
+## Problem statement
+
+- Farmers need locally relevant sowing windows that account for season, location, irrigation and crop variety.
+- Satellite observations can be misleading when clouds, mixed land cover, sparse observations or unreliable imagery are ignored.
+- General-purpose AI may produce confident but unsupported explanations.
+- Field observations, planting history and recommendations need to be tied to the correct parcel and observation date.
+
+AgriSense addresses these problems with a rule-based planning engine, quality-gated remote sensing, scoped field records and validated explanations.
+
+## Key features
+
+| Capability | Implementation |
+|---|---|
+| Field selection | Draw or select a field polygon using an interactive labelled satellite map or regional preset |
+| Pre-sowing planner | District-, season-, irrigation- and variety-scoped Rabi and Kharif sowing-window evaluation |
+| Satellite monitoring | Sentinel-2 L2A imagery via Earth Search or Sentinel Hub, with acquisition dates and provenance |
+| Spectral analysis | NDVI, NDMI and NDRE where required bands and valid pixels are available |
+| Seasonal crop matching | Phenology curve matching with abstention for ambiguous or insufficient evidence |
+| Optional ML classifier | Random Forest trained on four-stage vegetation features, with safeguards for synthetic models |
+| Spatial analysis | Parcel anomaly overlays and comparisons of dated, aligned NDVI observations |
+| Weather | Open-Meteo recent weather and seven-day precipitation forecast context |
+| Field Assistant | Read-only scenario comparison, assessment inspection and crop-decision explanation |
+| My fields | Private workspaces, planting confirmation, assessment history and JSON import/export |
+| Market context | Agmarknet modal price comparisons, with clearly labelled illustrative fallback |
+| Reports | Validated text, one-page PDF reports, parcel outline and read-only QR snapshot |
+| Alerts | Scheduled monitoring, threshold crossings, private inbox and optional email/SMS/WhatsApp delivery |
+| Localization | English, Marathi and Hindi |
+| Web experience | Streamlit workspace, embedded scroll-driven 3D field tour, team and evaluation pages |
+| Backend | FastAPI endpoints, Docker Compose and GitHub Actions |
+
+## User workflow
 
 ```mermaid
 flowchart TD
-  UI[Streamlit field workspace]
-  subgraph Planning
-    D[Resolve district] --> R[Retrieve scoped rules] --> E[Evaluate rules]
-    E -->|missing input| Q[Ask follow-up] --> X[Generate validated explanation]
-    E -->|coverage or geometry gap| G[Record gap] --> X
-    E -->|direct| X
-  end
-  subgraph Monitoring
-    Geo[Fetch imagery and indices] --> I[Validate parcel quality]
-    I -->|retry| W[Widen range and refetch] --> I
-    I -->|error| Stop[End]
-    I -->|accepted or insufficient| C[Crop eligibility and matching]
-    C --> V[Heuristic vision assessment] --> A[Reasoning with weather] --> T[Validated report]
-  end
-  UI --> D
-  UI --> Geo
+    A[Select or draw a field] --> B{Choose workflow}
+    B -->|Before sowing| C[Select season, date, irrigation and varieties]
+    C --> D[Resolve district and evaluate documented rules]
+    D --> E[Review evidence and sowing windows]
+    E --> F[Confirm actual planting]
+    F --> G[Save to private workspace]
+    B -->|Existing crop| H[Choose dates and imagery provider]
+    G --> H
+    H --> I[Retrieve and validate satellite observations]
+    I --> J[Review indices, crop evidence and weather context]
+    J --> K[Validated report and field history]
+    K --> L[Optional scheduled alerts]
 ```
 
-`agents/planning_graph.py` and `agents/graph.py` implement the two LangGraph graphs.
-`utils/` contains rules, providers, storage and exports; `ui/` contains Streamlit
-views, and `website/` supplies the embedded 3D tour.
+## System architecture
 
-## Optional integrations
+AgriSense uses two independent, stateful LangGraph workflows. The Streamlit interface calls the graphs directly; FastAPI exposes selected operations to other clients.
 
-### Crop classifier
-
-Curve matching is the default. `python -m scripts.train_crop_classifier` builds
-a RandomForest from seeded **synthetic** four-stage curves. To train on labeled
-data, pass `--input parcels.csv` or a GeoJSON FeatureCollection whose properties
-contain `crop, ndvi_1, ndvi_2, ndvi_3, ndvi_4` and optional `ndmi, ndre`.
-Features must be measured for the labeled polygons in advance. Enable the
-artifact with `AGRISENSE_CROP_CLASSIFIER=random_forest` and optionally set
-`AGRISENSE_CROP_MODEL`. Synthetic models are excluded from live decisions;
-missing models and unsupported inputs retain the heuristic. Both methods respect
-the observation-quality gates. `python -m scripts.evaluate_pipeline --classifier-only`
-updates the synthetic holdout comparison; it is **not real-world accuracy**.
-
-Copy `.env.example` to `.env` only if you want local settings. Sentinel Hub needs
-its OAuth client ID and secret; Earth Search does not. Gemini can format reports
-when configured. `AGRISENSE_TEMPLATE_REPORT_ONLY=1` selects deterministic report
-text. `ALLOW_LIVE_FALLBACK_TO_MOCK=false` disables synthetic fallback on provider
-failure. Imagery and report provenance are reported independently.
-
-## API and VPS deployment
-
-Run `uvicorn api.main:app --port 8000` alongside Streamlit, or on a VPS with
-Docker Compose run `docker compose up --build -d`. The app and API share the
-`field-data` volume. Both ports bind to loopback. Publish the app behind an HTTPS
-reverse proxy with WebSocket support; set `AGRISENSE_PUBLIC_URL` to its reachable
-URL before generating QR reports. Protect access to the app and API at the proxy,
-particularly the operator settings. Back up the volume; keep `.env` out of images.
-Run the daily alert job with `docker compose exec -T app python -m scripts.run_alerts`.
-Configure optional service credentials in the container environment.
-
-`/docs` describes `POST /monitor` and `POST /plan`; `GET /fields` and `GET /alerts`
-require a private `X-Workspace-Key` header. Streamlit calls the graphs directly.
-The **Evaluation** destination reads the checked-in benchmark file and separates
-synthetic comparisons from live verification and independent field accuracy.
-
-**Scheduled alerts:** run `python -m scripts.run_alerts` daily from the project
-directory against the same `AGRISENSE_DATA_DIR` as Streamlit. For example, use
-`30 7 * * * cd /path/to/AgriSense && .venv/bin/python -m scripts.run_alerts`.
-The example Actions workflow requires an opted-in persistent self-hosted runner.
-Accepted, newer live acquisitions are compared per planting; a first risk reading
-establishes a reference. NDVI alerts require a real seasonal baseline. Synthetic
-and quality-unknown scenes never trigger notifications. My fields shows the
-private inbox. Set the workspace-specific SMTP or Twilio settings in `.env.example`
-for external delivery. Channel failures leave the inbox entry intact.
-
-## Tests
-
-```sh
-pytest tests/ -v
+```mermaid
+flowchart LR
+    U[Farmer / operator] --> UI[Streamlit workspace]
+    Client[API client] --> API[FastAPI]
+    UI --> P[Planning graph]
+    UI --> M[Monitoring graph]
+    API --> P
+    API --> M
+    P --> R[District and agronomic rule base]
+    M --> S[Sentinel-2 providers]
+    M --> W[Weather context]
+    P --> V[Validated explanations]
+    M --> V
+    UI --> F[Private field storage]
+    API --> F
+    F --> A[Scheduled alert agent]
+    V --> UI
+    UI --> PDF[PDF / QR reports]
+    UI --> Q[Field Assistant]
+    Q --> F
 ```
 
-The suite covers parcel geometry, masks, spectral indices, provider failures,
-seasonal evidence, scientific wording, district and variety rule scope, PDF
-exports, workspace isolation and end-to-end Streamlit workflows.
+### 1. Pre-sowing planning graph
+
+Implemented in [`agents/planning_graph.py`](agents/planning_graph.py).
+
+```mermaid
+flowchart TD
+    Start([Start]) --> D[Resolve district]
+    D --> R[Retrieve scoped rules]
+    R --> E[Evaluate sowing windows]
+    E -->|Missing decision-critical input| Q[Ask follow-up]
+    E -->|Coverage or geometry gap| G[Record gap]
+    E -->|Sufficient evidence| X[Generate explanation]
+    Q --> X
+    G --> X
+    X --> End([Validated plan])
+```
+
+| Node | Responsibility |
+|---|---|
+| `resolve_district` | Identify field geography and district context |
+| `retrieve_rules` | Retrieve applicable district/season rules and variety-scoped evidence |
+| `evaluate_rules` | Compare requested date and irrigation against documented windows |
+| `ask_followup` | Request decision-relevant missing information |
+| `record_gap_branch` | Preserve unsupported or missing evidence rather than invent a rule |
+| `generate_explanation` | Return a validated, source-aware explanation |
+
+**Geographical and rule coverage**
+
+- District lookup includes all 36 Maharashtra districts, using online Nominatim reverse geocoding and approximate offline bounding boxes.
+- Rabi: the coverage table lists all 36 districts; 33 have encoded rules and Yavatmal, Mumbai City and Mumbai Suburban have explicit gaps.
+- Kharif: unambiguous Section 1.12 cells from 21 district agriculture contingency-plan PDFs are encoded; remaining districts and unsupported irrigation regimes are evidence gaps.
+- The Pune regression reference includes Rabi jowar, chickpea and wheat; it preserves blank cells and conflicting windows.
+- Kharif rules include cotton, soybean, tur, jowar, bajra and Adsali sugarcane where documented.
+- ICAR-CRIDA district contingency plans and applicable MPKV Rahuri variety guidance are represented by scoped source references. Variety-specific guidance is not automatically generalized to other varieties.
+
+A missing rule is **not** evidence that a crop is unsuitable. Offline district matching is approximate and should be verified for fields close to administrative boundaries.
+
+### 2. Satellite monitoring graph
+
+Implemented in [`agents/graph.py`](agents/graph.py), using shared state in [`agents/state.py`](agents/state.py).
+
+```mermaid
+flowchart TD
+    S([Start]) --> G[Geo Agent]
+    G --> I[Input Agent]
+    I -->|Retry| R[Widen search and refetch]
+    R --> I
+    I -->|Error| F([End with error])
+    I -->|Accepted or insufficient evidence| C[Crop Agent]
+    C --> V[Vision Agent]
+    V --> A[Reasoning Agent]
+    A --> T[Report Agent]
+    T --> E([Validated report])
+```
+
+| Agent | Responsibility |
+|---|---|
+| [`geo_agent.py`](agents/geo_agent.py) | Retrieve imagery, compute indices, maintain scene and pixel provenance |
+| [`input_agent.py`](agents/input_agent.py) | Validate parcel observation quality and decide retry/continuation |
+| [`crop_agent.py`](agents/crop_agent.py) | Check agricultural eligibility and match temporal crop signatures |
+| [`vision_agent.py`](agents/vision_agent.py) | Transparent heuristic interpretation of canopy and moisture patterns |
+| [`reasoning_agent.py`](agents/reasoning_agent.py) | Combine observation and weather context without asserting unsupported causation |
+| [`report_agent.py`](agents/report_agent.py) | Generate grounded reports using deterministic templates or optional Gemini |
+| [`report_validator.py`](agents/report_validator.py) | Reject or sanitize unsupported wording and chemical directives |
+| [`alert_agent.py`](agents/alert_agent.py) | Separately run scheduled checks and route qualifying notifications |
+
+The vision component is a heuristic, not a validated deep-learning disease classifier. Gemini is an optional report-formatting and assistant component, not the source of agronomic rules.
+
+## Remote sensing and scientific safeguards
+
+### Satellite sources
+
+| Provider | Role |
+|---|---|
+| AWS Earth Search / Element 84 | Keyless access to Sentinel-2 L2A public STAC items and cloud-optimized GeoTIFFs (COGs) |
+| Sentinel Hub | Optional authenticated satellite imagery integration |
+| Synthetic demonstration | Offline generated imagery, explicitly distinct from real satellite observations |
+
+### Spectral indices
+
+| Index | Formula | Interpretation |
+|---|---|---|
+| NDVI | `(B08 - B04) / (B08 + B04)` | Relative vegetation greenness |
+| NDMI | `(B08 - B11) / (B08 + B11)` | Canopy moisture-related spectral response |
+| NDRE | `(B08 - B05) / (B08 + B05)` | Red-edge vegetation response |
+
+B04 is red, B08 near infrared, B11 short-wave infrared and B05 red-edge. The normalized differences are dimensionless; they are not direct measurements of soil nutrients, crop yield or laboratory-confirmed water content.
+
+The system validates polygon geometry, calculates area on a metric grid, masks clouds/invalid pixels, aligns raster grids, tracks clear-pixel coverage and preserves dates and scene IDs. Masked pixels stay transparent in observation layers. Dated change maps compare aligned, eligible observations; anomaly layers identify deviations from the parcel median, not diagnoses.
+
+### Crop identification
+
+The default classifier compares seasonal NDVI curves with reference crop phenology. An optional scikit-learn Random Forest consumes four NDVI growth-stage features with optional NDMI and NDRE. Ambiguous, sparse and non-agricultural evidence can cause the system to withhold a crop label.
+
+Synthetic models are excluded from live decisions. Synthetic benchmarks cannot establish real-world crop identification accuracy.
+
+### Evidence policy
+
+- Distinguish observed values, farmer-entered facts, estimates and illustrative data.
+- Keep primary scene metrics separate from seasonal observations.
+- Reject unsupported crop labels and chemical treatment instructions.
+- Treat weather as contextual evidence, not proof of a specific cause.
+- Never use synthetic observations as real seasonal evidence or alert triggers.
+- Preserve coverage gaps, ambiguous results and conflicting sowing guidance.
+
+## Field workspace, assistant and reports
+
+Each field has a field identifier; planting records associate actual planting details with that parcel. Private workspace keys scope saved records and assessment history. Users can import/export planting JSON and revisit saved fields.
+
+The Field Assistant implements three bounded tools:
+
+| Tool | Purpose |
+|---|---|
+| `compare_planning_scenarios` | Preview irrigation changes without modifying saved records |
+| `inspect_assessment` | Explain the exact dated scene, NDVI, usable coverage and provenance |
+| `explain_crop_decision` | Explain gaps and conflicting rules and ask a relevant follow-up |
+
+Quick questions run without a model. Configured Gemini can route free-text requests and phrase grounded answers under argument validation.
+
+The report exporter builds a one-page field PDF with parcel outline and a QR code for an explicit read-only snapshot. Share the downloaded PDF as a WhatsApp document if desired. A reachable public URL is required for remotely accessible QR links.
+
+### Alerts and market context
+
+The alert job compares accepted, newer live acquisitions per planting. A first risk reading establishes a reference; NDVI alerts require a real seasonal baseline. Alerts are deduplicated, written to the private inbox and optionally sent by SMTP or Twilio. Notification failures do not remove inbox records.
+
+Open-Meteo supplies recent weather and dated seven-day precipitation forecasts. Agmarknet/Data.gov.in supplies modal mandi prices in INR/quintal when configured; sample prices are clearly marked and are not forecasts or profit guarantees.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Language | Python 3.11 recommended |
+| Agent orchestration | LangGraph, LangChain Core |
+| ML and numerical analysis | scikit-learn, NumPy, SciPy, OpenCV |
+| Geospatial processing | Shapely, PyProj, tifffile, fsspec, Sentinel Hub SDK |
+| Data integrations | Earth Search STAC, Sentinel-2 L2A, Nominatim, Open-Meteo, Agmarknet |
+| Generative AI | Google Gemini (optional), deterministic fallbacks |
+| Interface | Streamlit, Folium, Streamlit-Folium, HTML/CSS/JavaScript |
+| Visualization/reporting | Matplotlib, Pillow, fpdf2, qrcode, Noto Sans Devanagari |
+| Backend and storage | FastAPI, Uvicorn, local JSON records and SQLite alerts |
+| Automation | Docker, Docker Compose, GitHub Actions, pytest |
+
+See [`requirements.txt`](requirements.txt) for dependency constraints.
+
+## Repository structure
+
+```text
+AgriSense/
+├── agents/                      # LangGraph orchestration and agent modules
+│   ├── graph.py                 # Monitoring graph
+│   ├── planning_graph.py        # Planning graph
+│   ├── state.py                 # Shared pipeline state
+│   ├── geo_agent.py
+│   ├── input_agent.py
+│   ├── crop_agent.py
+│   ├── vision_agent.py
+│   ├── reasoning_agent.py
+│   ├── report_agent.py
+│   ├── report_validator.py
+│   └── alert_agent.py
+├── api/
+│   └── main.py                  # FastAPI service
+├── assets/fonts/                # Devanagari font and license
+├── data/
+│   └── evaluation_summary.json  # Checked-in benchmark results
+├── pages/
+│   └── team.py                  # Team page
+├── scripts/
+│   ├── evaluate_pipeline.py
+│   ├── run_alerts.py
+│   ├── train_crop_classifier.py
+│   └── validate_live_sentinel.py
+├── tests/                       # 39 test modules
+├── ui/                          # Streamlit views, maps, session, localization
+├── utils/                       # Rules, providers, field records, exports
+├── website/                     # Embedded tour and team website assets
+├── .github/workflows/           # CI tests and scheduled alert example
+├── .env.example
+├── .gitignore
+├── .dockerignore
+├── app.py                       # Main Streamlit entry point
+├── CHANGELOG.md
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+```
+
+### Core utility modules
+
+| Files | Purpose |
+|---|---|
+| `geo.py`, `earth_search.py`, `field_layers.py`, `colormap.py` | Geometry, image retrieval, aligned map layers and palettes |
+| `districts.py`, `crop_planner.py`, `maharashtra_rabi_rules.py`, `maharashtra_kharif_rules.py` | District detection, sowing rules and planning logic |
+| `planning_explainer.py`, `advisories.py` | Source-aware explanations and advisory handling |
+| `crops.py`, `ml_crop_classifier.py` | Crop phenology and optional learned classifier |
+| `weather.py`, `market.py` | Forecast, historical weather and market integration |
+| `field_store.py`, `planting.py`, `history.py`, `shared_records.py` | Field identity, planting persistence, assessment history and sharing |
+| `field_assistant.py`, `alerts.py` | Grounded questions and private alert handling |
+| `dashboard.py`, `pdfexport.py`, `i18n.py`, `translations.tsv` | Comparisons, exports and multilingual content |
+| `config.py` | Provider settings and runtime configuration |
+
+## Getting started
+
+### Prerequisites
+
+- Git
+- Python 3.11 recommended
+- Internet access for live imagery, basemaps, geocoding and weather (not required for offline planning or synthetic demos)
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/n-a-n-d-a-n/AgriSense.git
+Set-Location AgriSense
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+### Linux / macOS
+
+```bash
+git clone https://github.com/n-a-n-d-a-n/AgriSense.git
+cd AgriSense
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open **http://localhost:8501**. Choose **Workspace** to skip the embedded tour.
+
+1. Select/draw a field polygon.
+2. Choose planning or monitoring.
+3. Enter the relevant date, crop and irrigation settings, or choose imagery provider and observation dates.
+4. Inspect evidence quality, sources and limitations before acting.
+5. Save planting details and export a report if desired.
+
+### Environment configuration
+
+No API key is required for offline planning, synthetic demos or Earth Search. Optional integrations may be configured by copying `.env.example` to `.env`.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Variable(s) | Purpose |
+|---|---|
+| `IMAGERY_PROVIDER` | `earth_search`, `sentinel_hub` or `auto`; select Earth Search for keyless live imagery |
+| `SENTINEL_HUB_CLIENT_ID`, `SENTINEL_HUB_CLIENT_SECRET` | Sentinel Hub OAuth credentials |
+| `GEMINI_API_KEY` | Optional Gemini reporting/assistant |
+| `AGRISENSE_TEMPLATE_REPORT_ONLY` | Set `1` to force deterministic reporting |
+| `ALLOW_LIVE_FALLBACK_TO_MOCK` | Set `false` to disable synthetic fallback |
+| `RESTRICT_TO_MAHARASHTRA` | Geographic restriction configuration |
+| `DATA_GOV_IN_API_KEY` | Live Agmarknet price quotes |
+| `AGRISENSE_CROP_CLASSIFIER`, `AGRISENSE_CROP_MODEL` | Optional Random Forest selection and model path |
+| `AGRISENSE_DATA_DIR` | Alternative directory for local field data |
+| `AGRISENSE_PUBLIC_URL` | Reachable URL for read-only QR snapshots |
+| `ALERT_WORKSPACE_KEY`, `ALERT_RISK_THRESHOLD`, `ALERT_NDVI_MARGIN` | Scheduled alert scope and thresholds |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TO` | Optional email delivery |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_TO_NUMBER` | Optional SMS/WhatsApp delivery |
+
+Never commit `.env`, credentials, workspace keys, saved private field records or the virtual environment.
+
+## REST API
+
+Start the API in a separate terminal using the same environment and data directory as Streamlit.
+
+```bash
+python -m uvicorn api.main:app --port 8000
+```
+
+Interactive Swagger documentation: **http://localhost:8000/docs**.
+
+| Method | Route | Request / behavior |
+|---|---|---|
+| POST | `/plan` | Polygon, sowing date, season, irrigation, optional crop-variety mapping; deterministic explanation |
+| POST | `/monitor` | Polygon, start/end dates, imagery provider and optional seasonal series |
+| GET | `/fields` | List planting records scoped to `X-Workspace-Key` |
+| GET | `/alerts` | List alert inbox scoped to `X-Workspace-Key` |
+
+For example, a planning request body is:
+
+```json
+{
+  "polygon_geojson": {
+    "type": "Polygon",
+    "coordinates": [[[73.85, 18.52], [73.851, 18.52], [73.851, 18.521], [73.85, 18.521], [73.85, 18.52]]]
+  },
+  "sowing_date": "2026-11-15",
+  "target_season": "rabi",
+  "irrigation": "rainfed",
+  "varieties": {}
+}
+```
+
+Coordinates use GeoJSON order: longitude, latitude. This is an illustrative request shape, not a verified agricultural parcel or recommendation. Monitoring provider values are `earth_search`, `sentinel_hub` and `demo`; `demo` explicitly requests synthetic imagery. Invalid monitoring geometry or date order returns HTTP 422; pipeline errors return HTTP 503. Missing private workspace headers return HTTP 401 on protected routes.
+
+## Deployment and automation
+
+### Docker Compose
+
+```bash
+docker compose up --build -d
+```
+
+- Streamlit: `http://localhost:8501`
+- FastAPI: `http://localhost:8000`
+- Both host ports bind to loopback by default.
+- The services share a persistent `field-data` volume.
+
+For a VPS deployment, place both services behind a secured HTTPS reverse proxy with WebSocket support for Streamlit. Protect operator access, inject service credentials securely, set `AGRISENSE_PUBLIC_URL`, and back up persistent records. The workspace key is not a complete production authentication system.
+
+### Scheduled monitoring
+
+```bash
+python -m scripts.run_alerts
+```
+
+For the Docker deployment:
+
+```bash
+docker compose exec -T app python -m scripts.run_alerts
+```
+
+Run against the same data directory as the interactive application. The example `.github/workflows/alerts.yml` requires an opted-in persistent self-hosted runner. External notifications require the corresponding channel configuration.
+
+## Testing and evaluation
+
+The archive includes 39 `test_*.py` modules covering geometry, provider behavior, raster alignment, cloud masking, index math, seasonal evidence, false crop identification, rule scope, source provenance, field storage, assistant, API, alerts, multilingual UI, PDF exports and Streamlit integration.
+
+```bash
+python -m pytest tests/ -v
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs pytest on pushes and pull requests using Python 3.11 and deterministic reporting.
+
+### Evaluation commands
+
+```bash
+python -m scripts.evaluate_pipeline
+python -m scripts.train_crop_classifier
+python -m scripts.evaluate_pipeline --classifier-only
+python -m scripts.validate_live_sentinel
+```
+
+The classifier training command creates a model from seeded synthetic four-stage curves by default. For a labelled dataset:
+
+```bash
+python -m scripts.train_crop_classifier --input parcels.csv
+```
+
+CSV/GeoJSON properties must include `crop`, `ndvi_1`, `ndvi_2`, `ndvi_3`, `ndvi_4` with optional `ndmi` and `ndre`. The features must already have been measured for labelled parcels. Set `AGRISENSE_CROP_CLASSIFIER=random_forest` to request the trained model and optionally specify `AGRISENSE_CROP_MODEL`.
+
+The checked-in [`data/evaluation_summary.json`](data/evaluation_summary.json) is displayed on the Evaluation page. Interpret software regression results, synthetic classifier comparisons, live-provider verification and independent field accuracy separately. No new test run or live accuracy measurement is claimed by this README.
+
+## Team contributions
+
+The project contains five complementary modules, documented in the embedded [team page](website/team.html).
+
+| Member | Focus | Main responsibilities |
+|---|---|---|
+| Member 1 | Satellite and geospatial intelligence | Imagery providers, AOI validation, spectral indices, masking and monitoring orchestration |
+| Member 2 | AI, ML and scientific validation | Crop phenology, Random Forest, vision heuristics, reasoning, report validation and evaluation |
+| Member 3 | Intelligent crop planning and explainable AI | Planning graph, district resolution, agronomic knowledge base, season/variety/irrigation scope, explanations and planner UI |
+| Member 4 | Field assistant, backend and automation | Field storage, assistant, alerts, FastAPI, Docker and CI |
+| Member 5 | Visualization, multilingual interface and integration | Streamlit, maps, dashboards, language support, PDF, market context and embedded website |
+
+All members share responsibility for research, integration, testing and documentation. The GitHub account hosting this repository is [n-a-n-d-a-n](https://github.com/n-a-n-d-a-n); repository hosting does not imply sole authorship.
+
+## Limitations and future work
+
+- Satellite observations are constrained by acquisition availability, cloud cover and pixel resolution; small or mixed parcels can be difficult to assess.
+- District rules have documented gaps and may need updating as official recommendations change.
+- Offline district boundaries are approximate.
+- Synthetic tests are useful for regression checks, not field-validated model accuracy.
+- Vegetation indices cannot establish exact crop disease, nutrient deficiencies or damage causation on their own.
+- Local persistence and workspace keys require additional security controls for production use.
+
+Potential extensions include independent labelled field validation, higher-quality district boundary datasets, expanded sourced rule coverage, stronger authentication, scalable storage and production observability. These are proposed improvements, not claimed implemented features.
+
+## Data sources and acknowledgements
+
+- [Copernicus Sentinel-2](https://sentinels.copernicus.eu/) — satellite observations.
+- [Earth Search](https://earth-search.aws.element84.com/v1) — public STAC catalog.
+- [Sentinel Hub](https://www.sentinel-hub.com/) — optional authenticated imagery.
+- [ICAR-CRIDA](https://www.icar-crida.res.in/) — agricultural contingency plan references.
+- [MPKV Rahuri](https://mpkv.ac.in/) — applicable variety guidance.
+- [OpenStreetMap](https://www.openstreetmap.org/) / [Nominatim](https://nominatim.org/) — district geocoding and map context.
+- Esri World Imagery and reference layers — labelled satellite basemap.
+- [Open-Meteo](https://open-meteo.com/) — weather information.
+- [Data.gov.in](https://www.data.gov.in/) / Agmarknet — market quotations.
+- Noto Sans Devanagari — SIL Open Font License; see [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
+
+See the scoped source references in the rule modules and generated plan for the evidence used in a specific recommendation. External data remain subject to their respective terms.
+
+## License and responsible use
+
+No project-wide open-source license is declared in the supplied archive. Public visibility does not grant unrestricted rights to reuse, redistribute or modify the code. Agree on a license with all project contributors before adding one.
+
+AgriSense is an academic decision-support prototype. Verify agricultural recommendations locally, inspect the field and consult a qualified agronomist where appropriate. Do not publish private field information or access credentials.
+
+---
+
+<div align="center">
+
+**AgriSense · Engineering Design & Innovation · Maharashtra**
+
+Built collaboratively for evidence-aware agricultural decision support.
+
+</div>
