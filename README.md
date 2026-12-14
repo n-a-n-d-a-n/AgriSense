@@ -27,6 +27,22 @@ Unlike an approach that simply predicts a crop from a single satellite image or 
 
 The project is an Engineering Design & Innovation (ED&I) team project. It is intended to support informed field inspection and planning, not to replace professional agronomic advice or laboratory diagnosis.
 
+### When should the system withhold a crop prediction?
+
+A field can have a measurable vegetation index and still lack enough evidence to identify a crop. Run these checks after installing the Python dependencies.
+
+```sh
+python -m pytest -q tests/test_cloud_masking_and_pixel_quality.py tests/test_evidence_quality_and_terminology.py tests/test_false_crop_identification_fix.py
+```
+
+| Scenario | Expected behaviour |
+| --- | --- |
+| Cloud shadow crosses a field | Exclude contaminated pixels before computing indices. |
+| Clear pixels cluster in one corner | Keep valid measurements and withhold a field-wide classification. |
+| A residential area in Akola resembles a crop | Suppress the crop prediction when built-up land evidence contradicts it. |
+
+These tests use controlled cases. Field accuracy requires independently labelled observations across locations and seasons.
+
 ## Problem statement
 
 - Farmers need locally relevant sowing windows that account for season, location, irrigation and crop variety.
