@@ -49,6 +49,22 @@ The [demo](scripts/demo_planning.py) skips online geocoding and runs the [planni
 
 This example uses the [Pune district calendar](utils/crop_planner.py) from ICAR-CRIDA section 1.12. It excludes variety-specific guidance and live advisories. A calendar match alone cannot establish field suitability.
 
+### When should the system withhold a crop prediction?
+
+A field can have a measurable vegetation index and still lack enough evidence to identify a crop. Run these checks after installing the Python dependencies.
+
+```sh
+python -m pytest -q tests/test_cloud_masking_and_pixel_quality.py tests/test_evidence_quality_and_terminology.py tests/test_false_crop_identification_fix.py
+```
+
+| Scenario | Expected behaviour |
+| --- | --- |
+| Cloud shadow crosses a field | Exclude contaminated pixels before computing indices. |
+| Clear pixels cluster in one corner | Keep valid measurements and withhold a field-wide classification. |
+| A residential area in Akola resembles a crop | Suppress the crop prediction when built-up land evidence contradicts it. |
+
+These tests use controlled cases. Field accuracy requires independently labelled observations across locations and seasons.
+
 ## Problem statement
 
 - Farmers need locally relevant sowing windows that account for season, location, irrigation and crop variety.
