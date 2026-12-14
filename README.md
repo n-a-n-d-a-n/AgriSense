@@ -13,7 +13,7 @@
 
 **Plan before sowing. Monitor after planting. Understand the evidence behind every recommendation.**
 
-[Features](#key-features) · [Architecture](#system-architecture) · [Installation](#getting-started) · [API](#rest-api) · [Testing](#testing-and-evaluation) · [Team](#team-contributions)
+[Planning demo](#offline-planning-demo) · [Features](#key-features) · [Architecture](#system-architecture) · [Installation](#getting-started) · [API](#rest-api) · [Testing](#testing-and-evaluation) · [Team](#team-contributions)
 
 </div>
 
@@ -26,6 +26,28 @@ AgriSense is a farmer-oriented agricultural decision-support and remote-sensing 
 Unlike an approach that simply predicts a crop from a single satellite image or asks a language model to recommend a crop, AgriSense separates **pre-sowing planning** from **post-planting monitoring**. Two conditional LangGraph workflows use structured evidence, explicit uncertainty and validation rules to generate traceable outputs.
 
 The project is an Engineering Design & Innovation (ED&I) team project. It is intended to support informed field inspection and planning, not to replace professional agronomic advice or laboratory diagnosis.
+
+## Offline planning demo
+
+**Why does the planner ask about irrigation?** Take one example field near Baramati in Pune district. Keep the crop (Rabi jowar) and sowing date (20 October 2026) fixed. Change only the water supply.
+
+| Irrigation | District calendar | What the planner does |
+|---|---|---|
+| Unknown | Two different windows apply | Asks whether the field is rainfed or has assured irrigation |
+| Rainfed | 15 September to 15 October | Flags 20 October as outside the window |
+| Assured irrigation | 15 October to 30 October | Shows that 20 October fits the window |
+
+After [installing the dependencies](#getting-started), run this from the repository root in the virtual environment. No API keys or running servers are needed.
+
+```bash
+python -m scripts.demo_planning
+```
+
+On Windows, use `.\.venv\Scripts\python.exe -m scripts.demo_planning` if the environment is inactive.
+
+The [demo](scripts/demo_planning.py) skips online geocoding and runs the [planning graph](agents/planning_graph.py) with the built-in Baramati preset. It prints the source rule IDs and each step in the graph. Look for `ask_followup` in the first run. Both answers lead directly to an explanation.
+
+This example uses the [Pune district calendar](utils/crop_planner.py) from ICAR-CRIDA section 1.12. It excludes variety-specific guidance and live advisories. A calendar match alone cannot establish field suitability.
 
 ## Problem statement
 
@@ -433,7 +455,7 @@ Run against the same data directory as the interactive application. The example 
 
 ## Testing and evaluation
 
-The archive includes 39 `test_*.py` modules covering geometry, provider behavior, raster alignment, cloud masking, index math, seasonal evidence, false crop identification, rule scope, source provenance, field storage, assistant, API, alerts, multilingual UI, PDF exports and Streamlit integration.
+The [test suite](tests/) covers geometry, provider behavior, raster alignment, cloud masking, index math, seasonal evidence, false crop identification, rule scope, source provenance, the offline demo, field storage, assistant, API, alerts, multilingual UI, PDF exports and Streamlit integration.
 
 ```bash
 python -m pytest tests/ -v
