@@ -2,7 +2,7 @@ from ui.language import tr
 import pandas as pd
 import streamlit as st
 from agents.graph import run_pipeline
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from ui.assistant_panel import _render_field_assistant_panel
 from ui.results import _render_area_result
 from utils.config import get_sentinel_hub_credentials, is_gemini_mock
@@ -10,11 +10,7 @@ from utils.crops import CROP_DISPLAY_NAMES
 from utils.dashboard import build_comparison_rows, describe_prerun_imagery_status
 from utils.field_store import list_workspace_assessments, save_assessment_to_workspace
 from utils.geo import canonical_field_id, validate_polygon
-from utils.history import save_run
-from utils.planting import (
-    extract_run_observation_dates,
-    validate_saved_planting_consistency,
-)
+from utils.planting import validate_saved_planting_consistency
 
 
 def _render_monitoring_view(
@@ -167,33 +163,23 @@ def _render_monitoring_view(
                         )
                         results.append((label, result))
                         if not result.get("error"):
-                            obs_dates = extract_run_observation_dates(result)
-                            save_run({
-                                "label": label,
-                                "field_id": poly_fid,
-                                "planting_id": (planting_for_poly or {}).get("planting_id"),
-                                "field_name": (planting_for_poly or {}).get("field_name"),
-                                "has_planting_record": bool(planting_for_poly),
-                                "diagnosis": result["diagnosis"],
-                                "risk_level": result["risk_level"],
-                                "crop_type": result.get("crop_type"),
-                                "crop_confidence": result.get("crop_confidence"),
-                                "district": result.get("district"),
-                                "season": result.get("season"),
-                                "execution_mode": result.get("provenance", {}).get("execution_mode", "mock"),
-                                "is_synthetic": result.get("provenance", {}).get("is_synthetic_imagery", True),
-                                "scene_id": result.get("provenance", {}).get("scene_id"),
-                                "primary_acquisition_date": obs_dates.get("primary_acquisition_date"),
-                                "latest_real_observed_acquisition_date": obs_dates.get("latest_real_observed_acquisition_date"),
-                                "report_source": result.get("provenance", {}).get("report_source"),
-                                "validation_status": result.get("report_validation", {}).get("status"),
-                            })
                             if active_ws:
                                 save_assessment_to_workspace(
                                     active_ws,
                                     result,
                                     field_name=(planting_for_poly or {}).get("field_name"),
                                 )
+                            else:
+                                prov = result.get("provenance") or {}
+                                recent = st.session_state.setdefault("_session_history", [])
+                                recent.insert(0, {
+                                    "field_name": label,
+                                    "saved_at": datetime.now().isoformat(timespec="seconds"),
+                                    "execution_mode": prov.get("execution_mode"),
+                                    "primary_scene_id": prov.get("scene_id"),
+                                    "diagnosis": result.get("diagnosis"),
+                                })
+                                del recent[15:]
                 st.session_state["last_results"] = results
                 st.session_state["_last_results_fids"] = tuple(canonical_field_id(p) for _, p in areas_to_run)
                 st.rerun()

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Added an offline planning walkthrough and isolated synthetic imagery from live provider settings.
+- Stopped restoring workspace keys from links. Use **My fields** to enter a key directly.
+- Scoped sidebar history to the workspace or session and moved Gemini configuration to the operator.
+- Added optional account sign-in for shared Streamlit and FastAPI installations.
+- Included the Team page and its illustration in container builds.
+
+## Earlier milestones
+
 - **Phase 0 — Cleanup:** Split the Streamlit entry point into UI modules,
   documented both graphs and actual district coverage, and replaced the unused
   PyTorch dependency with dependencies used by Earth Search and the test suite.

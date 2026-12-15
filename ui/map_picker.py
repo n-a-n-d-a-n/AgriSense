@@ -81,9 +81,9 @@ def _render_map_and_field_picker(
                 st.warning(st.session_state["_ws_input_error"])
             if active_ws:
                 st.success(f"Workspace unlocked ({len(ws_saved_list)} saved planting(s)).")
-                with st.expander(tr("Show private workspace key & reopen link"), expanded=False):
+                with st.expander(tr("Show private workspace key"), expanded=False):
                     st.caption("Keep this key private — anyone with it can view or modify saved records in this workspace.")
-                    st.code(f"Key: {active_ws}\nReopen parameter: ?ws={active_ws}")
+                    st.code(active_ws, language=None)
                 st.button(
                     tr("Close workspace view"),
                     key="btn_close_ws",

@@ -92,3 +92,22 @@ def test_report_provenance_distinguishes_gemini_vs_template(monkeypatch):
     out = report_agent(dummy_state)
     assert out["provenance"]["report_source"] == "mock-template"
     assert "MOCK MODE" in out["report_markdown"]
+
+
+@pytest.mark.parametrize("provider", ["earth_search", "sentinel_hub"])
+@pytest.mark.parametrize("configured", [False, True])
+def test_explicit_demo_cannot_fetch_live_imagery(monkeypatch, provider, configured):
+    def unexpected_fetch(*args, **kwargs):
+        pytest.fail("A synthetic run attempted a live imagery fetch")
+
+    monkeypatch.setattr(config, "SENTINEL_HUB_MOCK", not configured)
+    monkeypatch.setattr("agents.geo_agent._real_fetch_imagery", unexpected_fetch)
+    monkeypatch.setattr("utils.earth_search.fetch_multitemporal_series_earth_search", unexpected_fetch)
+    result = geo_agent({
+        "polygon_geojson": TEST_POLYGON, "imagery_provider": provider,
+        "date_start": date(2026, 6, 1), "date_end": date(2026, 9, 15),
+        "force_mock": True, "fetch_seasonal_series": True,
+    })
+    assert result["provenance"]["execution_mode"] == "mock"
+    assert result["provenance"]["is_synthetic_imagery"] is True
+    assert not result.get("seasonal_series")

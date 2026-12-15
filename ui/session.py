@@ -20,13 +20,6 @@ _LEGACY_WORKFLOW_MAP = {
 
 
 def _sync_state_defaults() -> None:
-    qp_ws = st.query_params.get("ws")
-    if isinstance(qp_ws, list):
-        qp_ws = qp_ws[0] if qp_ws else ""
-    norm_qp = normalize_workspace_key(qp_ws) if qp_ws else None
-    if norm_qp and norm_qp != st.session_state.get("active_workspace_key"):
-        st.session_state["active_workspace_key"] = norm_qp
-        st.session_state["myfields_ws_input"] = norm_qp
     if "active_workspace_key" not in st.session_state:
         st.session_state["active_workspace_key"] = ""
 
@@ -122,44 +115,41 @@ def _clear_active_handoff() -> None:
     st.session_state["map_render_nonce"] = int(st.session_state.get("map_render_nonce", 0)) + 1
 
 
+def _select_workspace(key: str) -> None:
+    previous = st.session_state.get("active_workspace_key", "")
+    if previous != key:
+        st.session_state.pop("_session_history", None)
+        if previous:
+            _clear_active_handoff()
+            for name in list(st.session_state):
+                if name in {"planting_records", "imported_saved_fields", "last_plan_polygon",
+                            "mf_import_json_uploader", "_planner_drawn_snapshot", "_handoff_drawn_snapshot"} or (
+                    name.startswith(("save_ws_key_", "save_field_name_", "_save_notice_"))
+                ):
+                    del st.session_state[name]
+    st.session_state["active_workspace_key"] = key
+    st.session_state["myfields_ws_input"] = key
+    st.session_state.pop("_ws_input_error", None)
+
+
 def _open_workspace(input_widget_key: str) -> None:
-    raw = st.session_state.get(input_widget_key, "")
-    norm = normalize_workspace_key(raw)
-    if norm:
-        st.session_state["active_workspace_key"] = norm
-        st.session_state[input_widget_key] = norm
-        try:
-            st.query_params["ws"] = norm
-        except Exception:
-            pass
-        st.session_state.pop("_ws_input_error", None)
+    key = normalize_workspace_key(st.session_state.get(input_widget_key, ""))
+    if key:
+        _select_workspace(key)
     else:
         st.session_state["_ws_input_error"] = (
-            "Enter a valid workspace key (3-64 characters: letters, digits, hyphens, underscores)."
+            "Enter a valid workspace key (3-64 characters using letters, digits, hyphens or underscores)."
         )
 
 
 def _create_new_workspace(input_widget_key: str) -> None:
-    new_key = generate_private_workspace_key()
-    st.session_state["active_workspace_key"] = new_key
-    st.session_state[input_widget_key] = new_key
-    st.session_state["myfields_ws_input"] = new_key
-    try:
-        st.query_params["ws"] = new_key
-    except Exception:
-        pass
-    st.session_state.pop("_ws_input_error", None)
+    key = generate_private_workspace_key()
+    _select_workspace(key)
+    st.session_state[input_widget_key] = key
 
 
 def _close_workspace() -> None:
-    st.session_state["active_workspace_key"] = ""
-    st.session_state["myfields_ws_input"] = ""
-    st.session_state.pop("_ws_input_error", None)
-    try:
-        if "ws" in st.query_params:
-            del st.query_params["ws"]
-    except Exception:
-        pass
+    _select_workspace("")
 
 
 def _load_oct_20_demo() -> None:

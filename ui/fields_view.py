@@ -226,7 +226,8 @@ def _render_my_fields_view(active_ws: str) -> None:
 
                     # Keep removal visually separated from opening / exporting
                     if st.button(tr("Create shareable field report"), key=f"share-{pid}",
-                                 help="Creates a read-only link to this planting. Anyone with the PDF can open its QR code."):
+                                 help=("In shared mode the QR link requires the same account. In local mode "
+                                       "anyone with the link and access to this app can view the snapshot.")):
                         import os
                         from utils.shared_records import share_record
                         from utils.pdfexport import farmer_pdf

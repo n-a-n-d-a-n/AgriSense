@@ -1,0 +1,14 @@
+# Use together with docker-compose.yml. The file is mounted at runtime only.
+services:
+  app:
+    environment:
+      AGRISENSE_ACCOUNTS_FILE: /run/secrets/agrisense_accounts
+      ALERT_ACCOUNT: ${ALERT_ACCOUNT:-}
+    secrets: [agrisense_accounts]
+  api:
+    environment:
+      AGRISENSE_ACCOUNTS_FILE: /run/secrets/agrisense_accounts
+    secrets: [agrisense_accounts]
+secrets:
+  agrisense_accounts:
+    file: ${AGRISENSE_ACCOUNTS_FILE:?Set the host path to the private accounts file}

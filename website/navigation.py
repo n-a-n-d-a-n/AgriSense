@@ -49,16 +49,14 @@ _team_navigation = st.components.v2.component(
 )
 
 
-def team_url(workspace):
-    params = {"ws": workspace} if workspace else {}
-    return app_path("team") + ("?" + urlencode(params) if params else "")
+def team_url():
+    return app_path("team")
 
 
 def render_team_navigation():
-    workspace = st.query_params.get("ws") or st.session_state.get("active_workspace_key")
-    params = {"ws": workspace} if workspace else {}
+    params = {}
     view = st.session_state.get("_last_view")
     if view in WORKFLOW_VIEWS:
         params["view"] = view
     home = app_path() + ("?" + urlencode(params) if params else "")
-    _team_navigation(key="team_navigation", data={"home": home, "team": team_url(workspace)})
+    _team_navigation(key="team_navigation", data={"home": home, "team": team_url()})

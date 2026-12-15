@@ -4,6 +4,8 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
+from fastapi.security import HTTPBearer
+from utils.accounts import AccountConfigError, account_scope, authenticate, configured_accounts
 
 from agents.graph import run_pipeline
 from agents.planning_graph import run_planning_graph
@@ -12,7 +14,22 @@ from utils.field_store import list_saved_plantings, normalize_workspace_key
 from utils.geo import validate_polygon
 from utils.planting import build_monitoring_summary
 
-app = FastAPI(title="AgriSense", version="1")
+
+async def account(credentials=Depends(HTTPBearer(auto_error=False))):
+    try:
+        accounts = configured_accounts()
+    except AccountConfigError:
+        raise HTTPException(503, "Account configuration unavailable.") from None
+    owner = None
+    if accounts is not None:
+        owner = authenticate(accounts, credentials.credentials if credentials else None)
+        if not owner:
+            raise HTTPException(401, "Account access token required.", headers={"WWW-Authenticate": "Bearer"})
+    with account_scope(owner):
+        yield
+
+
+app = FastAPI(title="AgriSense", version="1", dependencies=[Depends(account)])
 
 
 class PlanRequest(BaseModel):

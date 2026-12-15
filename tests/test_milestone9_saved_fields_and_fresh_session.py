@@ -5,7 +5,7 @@ Verifies:
 1. Explicit save action ("Save field for later") with a short field name saves canonical field_id,
    validated geometry, farmer-reported crop/variety, actual sowing date, and planned context
    into an explicitly private local workspace (never exposed via any global shared list).
-2. Returning in a fresh session (?ws=<key> or workspace key entry) restores saved fields and
+2. Returning in a fresh session (manual workspace key entry) restores saved fields and
    hands off into "Monitor this field" or "Open in Planner" without redrawing.
 3. Multiple saved fields (Field A & Field B), second later planting on the same field (distinct
    planting_id on same field_id), repeated-save idempotency (updates without duplicating),
@@ -425,16 +425,22 @@ def test_apptest_save_fresh_session_restore_privacy_and_monitor(tmp_path, monkey
 
         # Fresh Session 2: Simulate browser restart in a completely different workspace -> zero shared exposure
         at_other = AppTest.from_file("../app.py", default_timeout=45)
-        at_other.query_params["ws"] = "ws-completely-different-user"
+        at_other.query_params["ws"] = ws_test  # Legacy URLs must never unlock a workspace.
         at_other.run()
         next(r for r in at_other.radio if r.label == "Workflow").set_value("My fields").run()
         assert not any("Baramati Chickpea Plot 1" in m.value for m in at_other.markdown)
 
-        # Fresh Session 3: Open with saved private workspace key ?ws=ws-apptest-pune-01
+        assert "ws" not in at_other.query_params
+        assert not at_other.session_state["active_workspace_key"]
+        assert "ws" not in at1.query_params
+
+        # Fresh Session 3: Enter the key explicitly.
         at2 = AppTest.from_file("../app.py", default_timeout=45)
-        at2.query_params["ws"] = ws_test
         at2.run()
         next(r for r in at2.radio if r.label == "Workflow").set_value("My fields").run()
+        at2.text_input(key="myfields_ws_input").set_value(ws_test)
+        at2.button(key="btn_open_ws").click().run()
+        assert "ws" not in at2.query_params
         assert not at2.exception
         assert any("Baramati Chickpea Plot 1" in m.value for m in at2.markdown)
         # Ordinary My fields cards must keep workspace key out of visible markdown
