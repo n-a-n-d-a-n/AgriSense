@@ -1,0 +1,44 @@
+name: Public demo evidence
+on:
+  push:
+    branches: [evidence/agrisense-preview]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGRISENSE_TEMPLATE_REPORT_ONLY: '1'
+      AGRISENSE_DATA_DIR: /tmp/empty-demo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt playwright
+      - name: Check live, keyless imagery on the built-in Hingoli example
+        continue-on-error: true
+        run: timeout 180 python -u -m scripts.validate_live_sentinel --provider earth_search --start-date 2023-10-01 --end-date 2023-10-30 --radius-km 0.5
+      - name: Capture the clean default demo
+        run: |
+          streamlit run app.py --server.headless true --server.address 127.0.0.1 --browser.gatherUsageStats false > /tmp/demo.log 2>&1 &
+          for i in $(seq 1 25); do curl -fsS http://127.0.0.1:8501/_stcore/health && break || sleep 1; done
+          python scripts/capture_demo.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-demo
+          path: docs/images/*.jpg
+      - name: Export public previews for the repository
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64, pathlib, textwrap
+          for f in pathlib.Path("docs/images").glob("*.jpg"):
+              for part in textwrap.wrap(base64.b64encode(f.read_bytes()).decode(), 3500):
+                  print(f"PREVIEW-{f.stem} {part}")
+          PY
