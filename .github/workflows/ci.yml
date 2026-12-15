@@ -5,7 +5,19 @@ permissions:
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: agrisense_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d agrisense_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
     env:
+      TEST_DATABASE_URL: postgresql://postgres:local_ci_only@localhost:5432/agrisense_test
       AGRISENSE_TEMPLATE_REPORT_ONLY: '1'
     steps:
       - uses: actions/checkout@v4
@@ -13,16 +25,18 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install -r requirements.txt
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install -r requirements.txt -c requirements.lock
       - run: pytest tests/ -v
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Validate both Compose configurations
+      - name: Validate Compose configurations
         run: |
           docker compose config --quiet
+          POSTGRES_PASSWORD=local_ci_only docker compose -f docker-compose.yml -f docker-compose.postgres.yml config --quiet
           AGRISENSE_ACCOUNTS_FILE=/tmp/accounts.json docker compose -f docker-compose.yml -f docker-compose.shared.yml config --quiet
       - name: Build and exercise the packaged Team page
         run: |
@@ -37,3 +51,19 @@ jobs:
           assert not team.exception, team.exception
           assert app.title == "AgriSense"
           PY
+  preview-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release AgriSense v0.9.0 preview')
+    needs: [pytest, container]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the verified academic preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.9.0 --target "$GITHUB_SHA" --prerelease \
+            --title "AgriSense v0.9.0 preview" --notes-file docs/release-0.9.0.md

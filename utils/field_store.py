@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from utils.geo import MIN_FIELD_AREA_HA, canonical_field_id, validate_field_geometry
 from utils.history import get_data_dir
+from utils.storage import edit_workspace, read_workspace
 
 MAX_ASSESSMENTS = 100
 _WS_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
@@ -61,41 +62,8 @@ def compute_planting_id(
     return f"PLT-{digest}"
 
 
-def _atomic_write_json(path: str, payload: Dict[str, Any]) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp_path = f"{path}.{secrets.token_hex(4)}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
-    os.replace(tmp_path, path)
-
-
 def load_workspace(workspace_key: Optional[str], data_dir: Optional[str] = None) -> Dict[str, Any]:
-    """Load private workspace data cleanly; returns empty store if nonexistent."""
-    path, ws_hash = _workspace_file_path(workspace_key or "", data_dir=data_dir)
-    if not os.path.exists(path):
-        return {
-            "schema_version": 1,
-            "workspace_hash": ws_hash,
-            "plantings": {},
-            "assessments": [],
-        }
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict):
-            raise ValueError("Invalid workspace JSON structure")
-        data.setdefault("schema_version", 1)
-        data.setdefault("workspace_hash", ws_hash)
-        data.setdefault("plantings", {})
-        data.setdefault("assessments", [])
-        return data
-    except Exception:
-        return {
-            "schema_version": 1,
-            "workspace_hash": ws_hash,
-            "plantings": {},
-            "assessments": [],
-        }
+    return read_workspace(*_workspace_file_path(workspace_key or "", data_dir=data_dir))
 
 
 def save_planting_to_workspace(
@@ -143,35 +111,33 @@ def save_planting_to_workspace(
 
     now_iso = datetime.now().isoformat(timespec="seconds")
     path, ws_hash = _workspace_file_path(workspace_key, data_dir=data_dir)
-    store = load_workspace(workspace_key, data_dir=data_dir)
+    with edit_workspace(path, ws_hash) as store:
+        existing = store["plantings"].get(planting_id)
+        created_at = existing.get("created_at") if isinstance(existing, dict) else now_iso
+        action = "updated" if isinstance(existing, dict) else "created"
 
-    existing = store["plantings"].get(planting_id)
-    created_at = existing.get("created_at") if isinstance(existing, dict) else now_iso
-    action = "updated" if isinstance(existing, dict) else "created"
-
-    saved_rec = {
-        **planting_record,
-        "planting_id": planting_id,
-        "field_id": fid,
-        "field_name": clean_name,
-        "area_m2": val["area_m2"],
-        "area_ha": val["area_ha"],
-        "area_hectares": val["area_ha"],
-        "area_km2": val["area_km2"],
-        "bbox_width_m": val["bbox_width_m"],
-        "bbox_height_m": val["bbox_height_m"],
-        "centroid_lat": val["centroid_lat"],
-        "centroid_lon": val["centroid_lon"],
-        "storage_scope": "private_local_workspace",
-        "persistence": "local_workspace",
-        "workspace_hash": ws_hash,
-        "saved_at": now_iso,
-        "created_at": created_at,
-        "updated_at": now_iso,
-    }
-    store["plantings"][planting_id] = saved_rec
-    _atomic_write_json(path, store)
-    return saved_rec, action
+        saved_rec = {
+            **planting_record,
+            "planting_id": planting_id,
+            "field_id": fid,
+            "field_name": clean_name,
+            "area_m2": val["area_m2"],
+            "area_ha": val["area_ha"],
+            "area_hectares": val["area_ha"],
+            "area_km2": val["area_km2"],
+            "bbox_width_m": val["bbox_width_m"],
+            "bbox_height_m": val["bbox_height_m"],
+            "centroid_lat": val["centroid_lat"],
+            "centroid_lon": val["centroid_lon"],
+            "storage_scope": "private_local_workspace",
+            "persistence": "local_workspace",
+            "workspace_hash": ws_hash,
+            "saved_at": now_iso,
+            "created_at": created_at,
+            "updated_at": now_iso,
+        }
+        store["plantings"][planting_id] = saved_rec
+        return saved_rec, action
 
 
 def list_saved_plantings(
@@ -192,13 +158,12 @@ def delete_saved_planting(
     planting_id: str,
     data_dir: Optional[str] = None,
 ) -> bool:
-    path, _ = _workspace_file_path(workspace_key, data_dir=data_dir)
-    store = load_workspace(workspace_key, data_dir=data_dir)
-    if planting_id in store.get("plantings", {}):
-        del store["plantings"][planting_id]
-        _atomic_write_json(path, store)
-        return True
-    return False
+    path, ws_hash = _workspace_file_path(workspace_key, data_dir=data_dir)
+    with edit_workspace(path, ws_hash) as store:
+        if planting_id in store.get("plantings", {}):
+            del store["plantings"][planting_id]
+            return True
+        return False
 
 
 def save_assessment_to_workspace(
@@ -210,75 +175,73 @@ def save_assessment_to_workspace(
 ) -> Dict[str, Any]:
     """Append an immutable imagery assessment snapshot without rewriting prior runs."""
     path, ws_hash = _workspace_file_path(workspace_key, data_dir=data_dir)
-    store = load_workspace(workspace_key, data_dir=data_dir)
+    with edit_workspace(path, ws_hash) as store:
+        prov = result.get("provenance") or {}
+        aoi = prov.get("aoi") or {}
+        ms = result.get("monitoring_summary") or {}
+        tc = result.get("temporal_context") or {}
+        prec = result.get("planting_record") or {}
+        fid = result.get("field_id") or aoi.get("field_id") or ms.get("field_id")
 
-    prov = result.get("provenance") or {}
-    aoi = prov.get("aoi") or {}
-    ms = result.get("monitoring_summary") or {}
-    tc = result.get("temporal_context") or {}
-    prec = result.get("planting_record") or {}
-    fid = result.get("field_id") or aoi.get("field_id") or ms.get("field_id")
+        now_iso = datetime.now().isoformat(timespec="seconds")
+        asm_seed = f"{fid}|{prec.get('planting_id')}|{prov.get('scene_id')}|{now_iso}|{secrets.token_hex(3)}"
+        asm_id = f"ASM-{hashlib.sha256(asm_seed.encode('utf-8')).hexdigest()[:10].upper()}"
 
-    now_iso = datetime.now().isoformat(timespec="seconds")
-    asm_seed = f"{fid}|{prec.get('planting_id')}|{prov.get('scene_id')}|{now_iso}|{secrets.token_hex(3)}"
-    asm_id = f"ASM-{hashlib.sha256(asm_seed.encode('utf-8')).hexdigest()[:10].upper()}"
-
-    actual_sow = ms.get("farmer_reported_sowing_date") or prec.get("actual_sowing_date")
-    seasonal_clean = []
-    for obs in (result.get("seasonal_series") or []):
-        if isinstance(obs, dict):
-            seasonal_clean.append(
-                {
-                    "date": obs.get("date"),
-                    "scene_id": obs.get("scene_id"),
-                    "cloud_cover_pct": obs.get("cloud_cover_pct"),
-                    "usable_pixel_pct": obs.get("usable_pixel_pct"),
-                    "mean_ndvi": obs.get("mean_ndvi"),
-                    "passed_quality_checks": obs.get("passed_quality_checks"),
-                }
-            )
-    entry = {
-        "assessment_id": asm_id,
-        "planting_id": prec.get("planting_id"),
-        "field_id": fid,
-        "field_name": field_name or prec.get("field_name") or fid,
-        "farmer_reported_crop": ms.get("farmer_reported_crop") or prec.get("actual_crop"),
-        "farmer_reported_variety": ms.get("farmer_reported_variety") or prec.get("actual_variety"),
-        "farmer_reported_sowing_date": actual_sow,
-        "actual_sowing_date": actual_sow,
-        "primary_scene_id": ms.get("primary_scene_id") or prov.get("scene_id"),
-        "primary_acquisition_date": ms.get("primary_acquisition_date") or tc.get("primary_acquisition_date"),
-        "primary_days_since_sowing": ms.get("primary_days_since_sowing"),
-        "latest_real_observed_acquisition_date": ms.get("latest_real_observed_acquisition_date"),
-        "latest_real_observed_scene_id": ms.get("latest_real_observed_scene_id"),
-        "latest_real_days_since_sowing": ms.get("latest_real_days_since_sowing"),
-        "latest_real_passed_quality_checks": bool(ms.get("latest_real_passed_quality_checks", tc.get("latest_real_passed_quality_checks", False))),
-        "latest_real_quality_note": ms.get("latest_real_quality_note") or tc.get("latest_real_quality_note"),
-        "primary_is_older_than_latest_seasonal": ms.get("primary_is_older_than_latest_seasonal", False),
-        "provider": prov.get("provider"),
-        "imagery_provider": prov.get("provider"),
-        "execution_mode": prov.get("execution_mode"),
-        "is_synthetic_imagery": bool(prov.get("is_synthetic_imagery", True)),
-        "imagery_status": result.get("imagery_status"),
-        "diagnosis": result.get("diagnosis"),
-        "risk_level": result.get("risk_level"),
-        "baseline_status": result.get("baseline_status"),
-        "ndvi_anomaly": result.get("ndvi_anomaly"),
-        "crop_decision_status": result.get("crop_decision_status"),
-        "crop_type": result.get("crop_type"),
-        "usable_pixel_pct": ms.get("usable_pixel_pct"),
-        "aoi_usable_pct": ms.get("usable_pixel_pct"),
-        "mean_ndvi": ms.get("mean_ndvi"),
-        "seasonal_series": seasonal_clean,
-        "recorded_at": now_iso,
-        "saved_at": now_iso,
-        "workspace_hash": ws_hash,
-    }
-    assessments = list(store.get("assessments") or [])
-    assessments.append(entry)
-    store["assessments"] = assessments[-MAX_ASSESSMENTS:]
-    _atomic_write_json(path, store)
-    return entry
+        actual_sow = ms.get("farmer_reported_sowing_date") or prec.get("actual_sowing_date")
+        seasonal_clean = []
+        for obs in (result.get("seasonal_series") or []):
+            if isinstance(obs, dict):
+                seasonal_clean.append(
+                    {
+                        "date": obs.get("date"),
+                        "scene_id": obs.get("scene_id"),
+                        "cloud_cover_pct": obs.get("cloud_cover_pct"),
+                        "usable_pixel_pct": obs.get("usable_pixel_pct"),
+                        "mean_ndvi": obs.get("mean_ndvi"),
+                        "passed_quality_checks": obs.get("passed_quality_checks"),
+                    }
+                )
+        entry = {
+            "assessment_id": asm_id,
+            "planting_id": prec.get("planting_id"),
+            "field_id": fid,
+            "field_name": field_name or prec.get("field_name") or fid,
+            "farmer_reported_crop": ms.get("farmer_reported_crop") or prec.get("actual_crop"),
+            "farmer_reported_variety": ms.get("farmer_reported_variety") or prec.get("actual_variety"),
+            "farmer_reported_sowing_date": actual_sow,
+            "actual_sowing_date": actual_sow,
+            "primary_scene_id": ms.get("primary_scene_id") or prov.get("scene_id"),
+            "primary_acquisition_date": ms.get("primary_acquisition_date") or tc.get("primary_acquisition_date"),
+            "primary_days_since_sowing": ms.get("primary_days_since_sowing"),
+            "latest_real_observed_acquisition_date": ms.get("latest_real_observed_acquisition_date"),
+            "latest_real_observed_scene_id": ms.get("latest_real_observed_scene_id"),
+            "latest_real_days_since_sowing": ms.get("latest_real_days_since_sowing"),
+            "latest_real_passed_quality_checks": bool(ms.get("latest_real_passed_quality_checks", tc.get("latest_real_passed_quality_checks", False))),
+            "latest_real_quality_note": ms.get("latest_real_quality_note") or tc.get("latest_real_quality_note"),
+            "primary_is_older_than_latest_seasonal": ms.get("primary_is_older_than_latest_seasonal", False),
+            "provider": prov.get("provider"),
+            "imagery_provider": prov.get("provider"),
+            "execution_mode": prov.get("execution_mode"),
+            "is_synthetic_imagery": bool(prov.get("is_synthetic_imagery", True)),
+            "imagery_status": result.get("imagery_status"),
+            "diagnosis": result.get("diagnosis"),
+            "risk_level": result.get("risk_level"),
+            "baseline_status": result.get("baseline_status"),
+            "ndvi_anomaly": result.get("ndvi_anomaly"),
+            "crop_decision_status": result.get("crop_decision_status"),
+            "crop_type": result.get("crop_type"),
+            "usable_pixel_pct": ms.get("usable_pixel_pct"),
+            "aoi_usable_pct": ms.get("usable_pixel_pct"),
+            "mean_ndvi": ms.get("mean_ndvi"),
+            "seasonal_series": seasonal_clean,
+            "recorded_at": now_iso,
+            "saved_at": now_iso,
+            "workspace_hash": ws_hash,
+        }
+        assessments = list(store.get("assessments") or [])
+        assessments.append(entry)
+        store["assessments"] = assessments[-MAX_ASSESSMENTS:]
+        return entry
 
 
 def list_workspace_assessments(

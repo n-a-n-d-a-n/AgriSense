@@ -207,6 +207,9 @@ def evaluate_all_scenarios() -> Dict[str, Any]:
     out_path = os.path.join(PROJECT_ROOT, "data", "evaluation_summary.json")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
+    # Preserve the recorded, dated observation separately from this synthetic rerun.
+    with open(os.path.join(PROJECT_ROOT, "data", "live_check.json"), encoding="utf-8") as source:
+        live_check = json.load(source)
     tiered_output = {
         "evaluation_tiers": {
             "tier_1_software_regression_tests": {
@@ -221,11 +224,7 @@ def evaluate_all_scenarios() -> Dict[str, Any]:
                 "total_scenarios": len(summary_records),
                 "scenarios": summary_records,
             },
-            "tier_3_live_satellite_processing_tests": {
-                "status": "UNAVAILABLE",
-                "scope": "Live Copernicus Sentinel-2 L2A satellite retrieval and real-time band processing.",
-                "reason": "Sentinel Hub credentials (SENTINEL_HUB_CLIENT_ID / CLIENT_SECRET) are not configured. Cannot claim live verification without credentialed satellite pulls.",
-            },
+            "tier_3_live_satellite_processing_tests": live_check,
             "tier_4_independent_crop_classification_accuracy_tests": {
                 "status": "UNAVAILABLE",
                 "scope": "Statistical crop classification accuracy against independently measured ground-truth polygons.",

@@ -12,6 +12,15 @@ CROPS = {"cotton": "Cotton", "soybean": "Soybean", "tur": "Tur (Pigeon pea)",
 # District(s), PDF page, water regime, crop column(s), printed window.
 # Grouped cells correspond to the same printed dates in each named document.
 _CELLS = [
+    # ICAR-CRIDA, Sangli §1.12. Exclude the separate sugarcane planting schedules.
+    ("Sangli", 6, "rainfed", "jowar soybean", "06-15", "06-30"),
+    ("Sangli", 6, "rainfed", "bajra", "06-15", "07-15"),
+    ("Sangli", 6, "assured_irrigation", "jowar", "06-15", "06-30"),
+    ("Sangli", 6, "assured_irrigation", "soybean", "05-15", "05-30"),
+    # Amravati §1.12. Pre-monsoon irrigated cotton has extra conditions.
+    ("Amravati", 7, "rainfed", "cotton", "06-15", "06-30"),
+    ("Amravati", 7, "rainfed", "soybean", "06-15", "07-15"),
+    ("Amravati", 7, "rainfed", "tur jowar", "06-15", "07-10"),
     ("Pune", 7, "rainfed", "bajra jowar", "06-15", "07-15"),
     ("Solapur", 6, "rainfed", "tur", "06-15", "07-15"),
     ("Solapur", 6, "assured_irrigation", "tur", "07-15", "08-15"),

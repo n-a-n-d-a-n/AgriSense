@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 preview · 15 December 2026
+
+- Added transactional workspace storage, an import preview, storage readiness checks and PostgreSQL CI.
+- Added nine Kharif rules across Amravati and Sangli, with boundary tests and page references.
+- Recorded a successful Hingoli archive retrieval and added disjoint parcel evaluation.
+- Added screenshots, deployment and validation guides, and a dependency lock.
+
+## Earlier improvements
 
 - Added an offline planning walkthrough and isolated synthetic imagery from live provider settings.
 - Stopped restoring workspace keys from links. Use **My fields** to enter a key directly.

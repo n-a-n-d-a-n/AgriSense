@@ -35,7 +35,8 @@ def test_shared_api_scopes_same_workspace_per_owner(accounts):
     with account_scope("one"):
         path = Path(get_data_dir()) / "workspaces" / f"ws_{workspace_digest('common')}.json"
         path.parent.mkdir(parents=True)
-        path.write_text(json.dumps({"plantings": {"p1": {"field_id": "private"}}}))
+        path.write_text(json.dumps({"schema_version": 1, "workspace_hash": workspace_digest("common"),
+                                    "plantings": {"p1": {"field_id": "private"}}, "assessments": []}))
         current = {
             "execution_mode": "live", "is_synthetic_imagery": False, "imagery_status": "accepted",
             "primary_acquisition_date": "2026-10-01", "primary_scene_id": "scene", "risk_level": "high",

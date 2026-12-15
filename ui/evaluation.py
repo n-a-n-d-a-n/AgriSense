@@ -16,6 +16,10 @@ def render_evaluation():
     st.subheader(tr("Evaluation"))
     for tier in summary["evaluation_tiers"].values():
         st.markdown(f"**{tier['status']}** · {tier['scope']}")
+        if tier.get("scene_id"):
+            st.caption(f"{tier['scene_id']} · observed {tier['acquired_at'][:10]} · "
+                       f"retrieved {tier['retrieved_at'][:10]} · {tier['usable_index_pixels']:,} usable pixels")
+            st.link_button("View retrieval run", tier["run_url"])
         records = tier.get("scenarios") or tier.get("results")
         if records:
             data = pd.DataFrame(records)

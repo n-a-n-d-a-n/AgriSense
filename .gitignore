@@ -28,3 +28,6 @@ powershell.bat
 
 # Local experimental scripts
 scratch/
+
+!data/live_check.json
+private-fields/

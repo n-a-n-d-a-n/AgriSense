@@ -1,14 +1,12 @@
 """Scheduled local operator job. Workspace hashes are never exposed globally in the UI."""
-import json
 import logging
 import math
 import os
 from datetime import date, timedelta
-from pathlib import Path
 
 from agents.graph import run_pipeline
 from utils.alerts import deliver, eligible, record_observation
-from utils.history import get_data_dir
+from utils.storage import documents
 from utils.planting import build_monitoring_summary
 
 
@@ -17,13 +15,7 @@ def run_alerts(today=None):
     threshold = os.getenv("ALERT_RISK_THRESHOLD") or "high"
     margin = float(os.getenv("ALERT_NDVI_MARGIN") or .15)
     totals = {"checked": 0, "alerts": 0, "errors": 0}
-    for path in sorted((Path(get_data_dir()) / "workspaces").glob("ws_*.json")):
-        try:
-            store = json.loads(path.read_text())
-        except (ValueError, OSError):
-            totals["errors"] += 1
-            continue
-        workspace = path.stem.removeprefix("ws_")
+    for workspace, store in documents():
         for planting, rec in store["plantings"].items():
             try:
                 start = max(today - timedelta(days=14), date.fromisoformat(rec["actual_sowing_date"]))

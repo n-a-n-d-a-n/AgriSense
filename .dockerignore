@@ -1,6 +1,7 @@
 *
 !app.py
 !requirements.txt
+!requirements.lock
 !.streamlit
 !.streamlit/config.toml
 !agents
@@ -27,3 +28,4 @@
 !assets/fonts/*
 !data
 !data/evaluation_summary.json
+!data/live_check.json

@@ -20,6 +20,10 @@
 
 ---
 
+![AgriSense field tour showing the illustrated farm landscape](docs/images/tour.jpg)
+
+**[Run the demo](#offline-planning-demo) · [Review the evidence](docs/validation.md) · [Configure storage](docs/operations.md) · [Release notes](docs/release-0.9.0.md)**
+
 ## Overview
 
 AgriSense is a farmer-oriented agricultural decision-support and remote-sensing research prototype for Maharashtra, India. It combines documented agronomic rules, satellite-derived vegetation indices, weather context, machine learning, explainable AI and a persistent field workspace.
@@ -27,6 +31,14 @@ AgriSense is a farmer-oriented agricultural decision-support and remote-sensing 
 Unlike an approach that simply predicts a crop from a single satellite image or asks a language model to recommend a crop, AgriSense separates **pre-sowing planning** from **post-planting monitoring**. Two conditional LangGraph workflows use structured evidence, explicit uncertainty and validation rules to generate traceable outputs.
 
 The project is an Engineering Design & Innovation (ED&I) team project. It is intended to support informed field inspection and planning, not to replace professional agronomic advice or laboratory diagnosis.
+
+### What to look for
+
+| Before sowing | After planting |
+|---|---|
+| Select **Plan a crop**, choose **Quick regional preset** and **Pune (Baramati)**, then try the 20 October example. Change irrigation to see how the decision changes. | Select **Monitor a field** and **Synthetic Raster** for a demonstration. Switch to **Earth Search** for an archive query. Check the acquisition date and pixel coverage before interpreting an index. |
+
+[![District coverage for Rabi and Kharif](docs/images/coverage.jpg)](docs/images/coverage.jpg)
 
 ## Offline planning demo
 
@@ -49,6 +61,8 @@ On Windows, use `.\.venv\Scripts\python.exe -m scripts.demo_planning` if the env
 The [demo](scripts/demo_planning.py) skips online geocoding and runs the [planning graph](agents/planning_graph.py) with the built-in Baramati preset. It prints the source rule IDs and each step in the graph. Look for `ask_followup` in the first run. Both answers lead directly to an explanation.
 
 This example uses the [Pune district calendar](utils/crop_planner.py) from ICAR-CRIDA section 1.12. It excludes variety-specific guidance and live advisories. A calendar match alone cannot establish field suitability.
+
+[![Pune example showing the irrigation question and source references](docs/images/planner.jpg)](docs/images/planner.jpg)
 
 ### When should the system withhold a crop prediction?
 
@@ -170,7 +184,7 @@ flowchart TD
 
 - District lookup includes all 36 Maharashtra districts, using online Nominatim reverse geocoding and approximate offline bounding boxes.
 - Rabi: the coverage table lists all 36 districts; 33 have encoded rules and Yavatmal, Mumbai City and Mumbai Suburban have explicit gaps.
-- Kharif: unambiguous Section 1.12 cells from 21 district agriculture contingency-plan PDFs are encoded; remaining districts and unsupported irrigation regimes are evidence gaps.
+- Kharif: unambiguous Section 1.12 cells from 23 district agriculture contingency-plan PDFs are encoded; remaining districts and unsupported irrigation regimes are evidence gaps.
 - The Pune regression reference includes Rabi jowar, chickpea and wheat; it preserves blank cells and conflicting windows.
 - Kharif rules include cotton, soybean, tur, jowar, bajra and Adsali sugarcane where documented.
 - ICAR-CRIDA district contingency plans and applicable MPKV Rahuri variety guidance are represented by scoped source references. Variety-specific guidance is not automatically generalized to other varieties.
@@ -359,7 +373,7 @@ git clone https://github.com/n-a-n-d-a-n/AgriSense.git
 Set-Location AgriSense
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements.lock
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
@@ -371,7 +385,7 @@ cd AgriSense
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -c requirements.lock
 streamlit run app.py
 ```
 
@@ -430,6 +444,10 @@ Each account has a separate data directory for fields, assessments, alerts and s
 
 To rotate a token, replace its digest under the same account ID. Removing an entry revokes access on the next API request or Streamlit rerun. Never reassign a previous ID to another person. Use **Sign out** to clear session state. Account tokens are operator-managed and have no automatic expiry. Public hosting also needs HTTPS, request limits, backups and operational monitoring.
 
+### Storage options
+
+The default local file backend requires no database. For multiple writers, see [PostgreSQL setup, migration and rollback](docs/operations.md). Both backends preserve workspace boundaries. Back up existing records before switching.
+
 ## REST API
 
 Start the API in a separate terminal using the same environment and data directory as Streamlit.
@@ -442,6 +460,7 @@ Interactive Swagger documentation: **http://localhost:8000/docs**.
 
 | Method | Route | Request / behavior |
 |---|---|---|
+| GET | `/ready` | Check the configured storage backend. Returns 200 when ready or 503 if unavailable. |
 | POST | `/plan` | Polygon, sowing date, season, irrigation, optional crop-variety mapping; deterministic explanation |
 | POST | `/monitor` | Polygon, start/end dates, imagery provider and optional seasonal series |
 | GET | `/fields` | List planting records scoped to `X-Workspace-Key` |
@@ -515,7 +534,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs pytest on pushes and pull reque
 python -m scripts.evaluate_pipeline
 python -m scripts.train_crop_classifier
 python -m scripts.evaluate_pipeline --classifier-only
-python -m scripts.validate_live_sentinel
+python -m scripts.validate_live_sentinel --provider earth_search --start-date 2023-10-01 --end-date 2023-10-30 --radius-km 0.5
 ```
 
 The classifier training command creates a model from seeded synthetic four-stage curves by default. For a labelled dataset:
@@ -526,7 +545,13 @@ python -m scripts.train_crop_classifier --input parcels.csv
 
 CSV/GeoJSON properties must include `crop`, `ndvi_1`, `ndvi_2`, `ndvi_3`, `ndvi_4` with optional `ndmi` and `ndre`. The features must already have been measured for labelled parcels. Set `AGRISENSE_CROP_CLASSIFIER=random_forest` to request the trained model and optionally specify `AGRISENSE_CROP_MODEL`.
 
-The checked-in [`data/evaluation_summary.json`](data/evaluation_summary.json) is displayed on the Evaluation page. Interpret software regression results, synthetic classifier comparisons, live-provider verification and independent field accuracy separately. No new test run or live accuracy measurement is claimed by this README.
+The checked-in [`data/evaluation_summary.json`](data/evaluation_summary.json) is displayed on the Evaluation page. Interpret software regression results, synthetic classifier comparisons, live-provider verification and independent field accuracy separately. Run the synthetic checks separately from the dated live retrieval.
+
+### Measured results and open questions
+
+On 15 December 2026 the [Hingoli retrieval check](data/live_check.json) processed 7,860 usable pixels from a Sentinel-2 L2A scene acquired on 8 October 2023. This is an imagery check. Independent crop identification accuracy remains unmeasured. The [validation guide](docs/validation.md) documents the two new district sources, the query and the input format for parcel evaluation.
+
+To refresh the screenshots, run the app on localhost port 8501 in a clean, empty demo environment without accounts or credentials. Install Playwright in a development environment with Google Chrome available and run `python scripts/capture_demo.py`.
 
 ## Team contributions
 
@@ -536,7 +561,7 @@ The project contains five complementary modules, documented in the embedded [tea
 |---|---|---|
 | Member 1 | Satellite and geospatial intelligence | Imagery providers, AOI validation, spectral indices, masking and monitoring orchestration |
 | Member 2 | AI, ML and scientific validation | Crop phenology, Random Forest, vision heuristics, reasoning, report validation and evaluation |
-| Member 3 | Intelligent crop planning and explainable AI | Planning graph, district resolution, agronomic knowledge base, season/variety/irrigation scope, explanations and planner UI |
+| [Nandan Kabra](https://github.com/n-a-n-d-a-n) · Member 3 | Intelligent crop planning and explainable AI | Planning graph, district resolution, agronomic knowledge base, season/variety/irrigation scope, explanations and planner UI |
 | Member 4 | Field assistant, backend and automation | Field storage, assistant, alerts, FastAPI, Docker and CI |
 | Member 5 | Visualization, multilingual interface and integration | Streamlit, maps, dashboards, language support, PDF, market context and embedded website |
 
@@ -549,7 +574,7 @@ All members share responsibility for research, integration, testing and document
 - Offline district boundaries are approximate.
 - Synthetic tests are useful for regression checks, not field-validated model accuracy.
 - Vegetation indices cannot establish exact crop disease, nutrient deficiencies or damage causation on their own.
-- Local JSON storage is intended for small installations. Concurrent writers can overwrite changes. Shared mode adds account boundaries but still requires operator-managed tokens.
+- Local file locking requires a filesystem that supports locks. PostgreSQL handles workspace transactions, while the alert inbox and QR snapshots still require persistent file storage.
 
 Potential extensions include independent labelled field validation, higher-quality district boundary datasets, expanded sourced rule coverage, stronger authentication, scalable storage and production observability. These are proposed improvements, not claimed implemented features.
 
@@ -567,6 +592,8 @@ Potential extensions include independent labelled field validation, higher-quali
 - Noto Sans Devanagari — SIL Open Font License; see [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt).
 
 See the scoped source references in the rule modules and generated plan for the evidence used in a specific recommendation. External data remain subject to their respective terms.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License and responsible use
 

@@ -1,0 +1,14 @@
+{
+  "status": "PASSED",
+  "scope": "Archived Sentinel-2 L2A scene retrieved via Earth Search for the Hingoli example. This checks imagery processing only.",
+  "run_url": "https://github.com/n-a-n-d-a-n/AgriSense/actions/runs/49511089368/job/152425709003",
+  "retrieved_at": "2026-12-15T09:46:16Z",
+  "scene_id": "S2B_43QGB_20231008_0_L2A",
+  "acquired_at": "2023-10-08T05:33:34.217000Z",
+  "center_lat_lon": [19.72, 77.12],
+  "radius_km": 0.5,
+  "search_window": ["2023-10-01", "2023-10-30"],
+  "raster_shape": [100, 100, 8],
+  "usable_index_pixels": 7860,
+  "mean_ndvi": 0.536
+}

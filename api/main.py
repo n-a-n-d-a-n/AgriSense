@@ -5,6 +5,8 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from fastapi.security import HTTPBearer
+from fastapi.responses import JSONResponse
+from utils.storage import StorageError, check_storage
 from utils.accounts import AccountConfigError, account_scope, authenticate, configured_accounts
 
 from agents.graph import run_pipeline
@@ -29,7 +31,18 @@ async def account(credentials=Depends(HTTPBearer(auto_error=False))):
         yield
 
 
-app = FastAPI(title="AgriSense", version="1", dependencies=[Depends(account)])
+app = FastAPI(title="AgriSense", version="0.9.0", dependencies=[Depends(account)])
+
+
+@app.exception_handler(StorageError)
+async def storage_error(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "Workspace storage unavailable."})
+
+
+@app.get("/ready")
+def ready():
+    check_storage()
+    return {"status": "ready"}
 
 
 class PlanRequest(BaseModel):
