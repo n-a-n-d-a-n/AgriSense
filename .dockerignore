@@ -12,7 +12,10 @@
 !ui/*.py
 !api
 !api/*.py
+!pages
+!pages/*.py
 !website
+!website/team_landscape.svg
 !website/*.py
 !website/*.html
 !website/*.css

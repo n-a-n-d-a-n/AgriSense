@@ -5,6 +5,8 @@ for a single-user student project; swap for a real DB for multi-user use.
 """
 import json
 import os
+
+from utils.accounts import private_directory
 from datetime import datetime
 
 DEFAULT_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
@@ -14,10 +16,12 @@ MAX_ENTRIES = 50
 
 def get_data_dir() -> str:
     env_dir = os.getenv("AGRISENSE_DATA_DIR", "").strip()
-    return env_dir if env_dir else DEFAULT_DATA_DIR
+    return private_directory(env_dir or DEFAULT_DATA_DIR)
 
 
 def get_history_path() -> str:
+    if "AGRISENSE_ACCOUNTS_FILE" in os.environ:
+        return os.path.join(get_data_dir(), "history.json")
     env_hist = os.getenv("AGRISENSE_HISTORY_PATH", "").strip()
     if env_hist:
         return env_hist

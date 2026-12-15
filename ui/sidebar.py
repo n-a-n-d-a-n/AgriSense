@@ -4,9 +4,8 @@ from utils.config import (
     get_gemini_api_key,
     get_sentinel_hub_credentials,
     is_template_report_only,
-    set_gemini_api_key,
 )
-from utils.history import load_history
+from utils.field_store import list_workspace_assessments
 
 
 METHODOLOGY_MD = """
@@ -40,19 +39,6 @@ def _render_sidebar_technical_panel() -> None:
         else:
             st.info("Gemini API: **Deterministic template (Mock)**", icon="🧪")
 
-        with st.expander(tr("Model & Report Key (Gemini)"), expanded=False):
-            new_key = st.text_input(
-                tr("Gemini API Key"),
-                value=current_gemini_key,
-                type="password",
-                placeholder="AIzaSy...",
-                help="Get a free key from Google AI Studio: https://aistudio.google.com/apikey",
-            )
-            if st.button(tr("Save Key"), type="primary", use_container_width=True):
-                set_gemini_api_key(new_key.strip())
-                st.success("API Key saved to .env.")
-                st.rerun()
-
         sh_client_id, sh_client_secret = get_sentinel_hub_credentials()
         if sh_client_id and sh_client_secret:
             st.success("Sentinel Hub OAuth: **Configured**", icon="🟢")
@@ -63,13 +49,15 @@ def _render_sidebar_technical_panel() -> None:
             st.markdown(METHODOLOGY_MD)
 
         with st.expander(tr("Local run history log"), expanded=False):
-            history = load_history()
+            workspace = st.session_state.get("active_workspace_key")
+            history = (list_workspace_assessments(workspace)[::-1] if workspace
+                       else st.session_state.get("_session_history", []))
             if not history:
                 st.caption("No monitoring runs logged yet.")
             else:
                 for entry in history[:15]:
                     mode_badge = "Live" if entry.get("execution_mode") == "live" else "Mock"
                     st.markdown(
-                        f"**{entry.get('label', 'Field')}** (`{mode_badge}`) — `{str(entry.get('saved_at', ''))[:16]}`  \n"
-                        f"Scene: `{entry.get('scene_id') or '-'}` · {entry.get('diagnosis', '—')}"
+                        f"**{entry.get('field_name') or 'Field'}** (`{mode_badge}`) — `{str(entry.get('saved_at', ''))[:16]}`  \n"
+                        f"Scene: `{entry.get('primary_scene_id') or '-'}` · {entry.get('diagnosis', '—')}"
                     )

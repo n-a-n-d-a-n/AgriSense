@@ -21,7 +21,8 @@ def test_workflow_urls_follow_navigation_in_an_existing_session():
 
     assert workflow().value == "Evaluation"
     workflow().set_value("My fields").run()
-    assert app.query_params == {"view": "fields", "ws": "navigation-test"}
+    assert app.query_params == {"view": "fields"}
+    assert not app.session_state["active_workspace_key"]
     app.run()
     assert workflow().value == "My fields"
 

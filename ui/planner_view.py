@@ -12,6 +12,7 @@ from ui.session import (
     _clear_assistant_state,
     _create_new_workspace,
     _load_oct_20_demo,
+    _select_workspace,
 )
 from ui.theme import _badge_html
 from utils.crop_planner import (
@@ -448,7 +449,7 @@ def _render_crop_planner_view(
             st.markdown("##### 💾 Save field for later")
             st.caption(
                 "To reopen saved records after closing the browser, open **My fields** and enter your "
-                "workspace key (or open your bookmark link `?ws=<key>`). **Anyone who has your workspace key "
+                "workspace key. **Anyone who has your workspace key "
                 "can open and edit all records in that workspace — keep it private.** Keys are never shown on ordinary cards or report downloads."
             )
             short_name_key = f"save_field_name_{fid_slug}"
@@ -472,13 +473,20 @@ def _render_crop_planner_view(
                     placeholder="e.g., ws-... or custom key",
                 )
             if active_ws:
-                with st.expander(tr("Show private workspace key & reopen link"), expanded=False):
+                with st.expander(tr("Show private workspace key"), expanded=False):
                     st.caption("Keep this private — anyone with this key can access saved fields in this workspace.")
-                    st.code(f"Key: {active_ws}\nReopen parameter: ?ws={active_ws}")
+                    st.code(active_ws, language=None)
             c_sv1, c_sv2, c_sv3 = st.columns(3)
             with c_sv1:
                 if st.button(tr("💾 Save field for later"), key=f"save_field_btn_{fid_slug}", use_container_width=True):
-                    chosen_ws = normalize_workspace_key(entered_ws_key or active_ws) or generate_private_workspace_key()
+                    chosen_ws = normalize_workspace_key(entered_ws_key or active_ws)
+                    if entered_ws_key and not chosen_ws:
+                        st.error("Invalid workspace key. Check the key before saving.")
+                        return
+                    if active_ws and chosen_ws != active_ws:
+                        st.error("Close the current workspace in My fields before switching keys.")
+                        return
+                    chosen_ws = chosen_ws or generate_private_workspace_key()
                     try:
                         saved_obj, save_action = save_planting_to_workspace(
                             chosen_ws,
@@ -486,12 +494,7 @@ def _render_crop_planner_view(
                             field_name=entered_short_name,
                         )
                         st.session_state.setdefault("planting_records", {})[plan["field_id"]] = saved_obj
-                        st.session_state["active_workspace_key"] = chosen_ws
-                        st.session_state["myfields_ws_input"] = chosen_ws
-                        try:
-                            st.query_params["ws"] = chosen_ws
-                        except Exception:
-                            pass
+                        _select_workspace(chosen_ws)
                         action_note = (
                             "Saved new planting record"
                             if save_action == "created"
@@ -499,7 +502,7 @@ def _render_crop_planner_view(
                         )
                         st.session_state[f"_save_notice_{fid_slug}"] = (
                             f"{action_note}: **{saved_obj.get('field_name')}** (`{saved_obj.get('planting_id')}`). "
-                            "Reopen anytime via **My fields** (expand 'Show private workspace key & reopen link' above to copy your key)."
+                            "Reopen anytime via **My fields** (expand 'Show private workspace key' above to copy your key)."
                         )
                         st.rerun()
                     except ValueError as exc:
@@ -507,6 +510,7 @@ def _render_crop_planner_view(
             with c_sv2:
                 st.button(
                     tr("🔑 New private workspace key"),
+                    disabled=bool(active_ws),
                     key=f"new_ws_btn_{fid_slug}",
                     on_click=_create_new_workspace,
                     args=(ws_save_key,),

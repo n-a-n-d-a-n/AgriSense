@@ -15,3 +15,25 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: pytest tests/ -v
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate both Compose configurations
+        run: |
+          docker compose config --quiet
+          AGRISENSE_ACCOUNTS_FILE=/tmp/accounts.json docker compose -f docker-compose.yml -f docker-compose.shared.yml config --quiet
+      - name: Build and exercise the packaged Team page
+        run: |
+          docker build -t agrisense-ci .
+          docker run --rm -i --network none agrisense-ci python - <<'PY'
+          from pathlib import Path
+          from streamlit.testing.v1 import AppTest
+          from api.main import app
+
+          assert Path("app.py").is_file()
+          team = AppTest.from_file("/app/pages/team.py", default_timeout=45).run()
+          assert not team.exception, team.exception
+          assert app.title == "AgriSense"
+          PY

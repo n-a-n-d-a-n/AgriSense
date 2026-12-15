@@ -79,9 +79,8 @@ def main() -> None:
         key="field_tour",
         data={
             "view": st.query_params.get("view"),
-            "workspaceKey": active_ws,
             "workflows": WORKFLOW_VIEWS,
-            "teamUrl": team_url(active_ws),
+            "teamUrl": team_url(),
         },
     )
 

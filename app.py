@@ -4,6 +4,8 @@ import streamlit as st
 from ui.map_picker import AOI_PRESETS
 from ui.maps import _build_result_map
 from ui.workspace import main
+from ui.access import require_account
+from utils.accounts import account_scope
 
 
 if __name__ == "__main__":
@@ -12,4 +14,5 @@ if __name__ == "__main__":
         layout="wide",
         initial_sidebar_state="collapsed",
     )
-    main()
+    with account_scope(require_account()):
+        main()

@@ -417,7 +417,7 @@ export default function mountTour({ parentElement: root, data }) {
   for (const [view, label] of Object.entries(data.workflows)) {
     const url = new URL(location.href);
     url.searchParams.set("view", view);
-    if (data.workspaceKey) url.searchParams.set("ws", data.workspaceKey);
+    url.searchParams.delete("ws");
     url.hash = "";
     root.querySelectorAll(`a[data-view="${label}"]`).forEach(link => { link.href = url.href; });
   }
@@ -444,7 +444,7 @@ export default function mountTour({ parentElement: root, data }) {
     const url = new URL(location.href);
     const view = url.searchParams.get("view");
     const fragment = url.hash.slice(1);
-    const workspaceEntry = Object.hasOwn(data.workflows, view) || (!view && url.searchParams.has("ws"));
+    const workspaceEntry = Object.hasOwn(data.workflows, view);
     const destination = fragment || (view === "coverage" ? "atlas" : workspaceEntry ? "workspace" : "plan");
     // Streamlit calls mount again on widget reruns; keep the user's scroll position.
     const route = JSON.stringify([view, destination]);

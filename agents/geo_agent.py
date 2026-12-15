@@ -1032,10 +1032,10 @@ def geo_agent(state: PipelineState) -> PipelineState:
         execution_mode = scene_fixture.get("execution_mode", "labelled_fixture")
         is_synthetic = bool(scene_meta.get("is_synthetic", True))
     else:
-        if provider == "earth_search" and not state.get("force_mock", False):
-            is_mock = False
-        else:
-            is_mock = config.is_sentinel_hub_mock() if hasattr(config, "is_sentinel_hub_mock") else getattr(config, "SENTINEL_HUB_MOCK", True)
+        # Explicit demo requests take precedence over configured provider credentials.
+        is_mock = state.get("force_mock", False) or (
+            provider != "earth_search" and config.is_sentinel_hub_mock()
+        )
 
         if is_mock:
             raster, cloud_cover, scene_meta = _mock_fetch_imagery(state)

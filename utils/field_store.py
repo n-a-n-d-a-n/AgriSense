@@ -26,7 +26,7 @@ _WS_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
 
 def generate_private_workspace_key() -> str:
     """Create a fresh high-entropy local workspace key."""
-    return f"ws-{secrets.token_hex(6)}"
+    return f"ws-{secrets.token_hex(16)}"
 
 
 def normalize_workspace_key(workspace_key: Optional[str]) -> Optional[str]:

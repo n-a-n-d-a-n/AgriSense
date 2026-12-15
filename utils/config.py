@@ -96,7 +96,6 @@ def set_sentinel_hub_credentials(client_id: str, client_secret: str) -> None:
 
 
 def get_gemini_api_key() -> str:
-    load_dotenv(override=True)
     return os.getenv("GEMINI_API_KEY", "")
 
 
@@ -108,27 +107,6 @@ def is_template_report_only() -> bool:
 
 def is_gemini_mock() -> bool:
     return is_template_report_only() or not bool(get_gemini_api_key())
-
-
-def set_gemini_api_key(key: str) -> None:
-    os.environ["GEMINI_API_KEY"] = key
-    env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
-    if os.path.exists(env_path):
-        with open(env_path, "r", encoding="utf-8") as f:
-            lines = f.readlines()
-        found = False
-        new_lines = []
-        for line in lines:
-            if line.startswith("GEMINI_API_KEY="):
-                new_lines.append(f"GEMINI_API_KEY={key}\n")
-                found = True
-            else:
-                new_lines.append(line)
-        if not found:
-            new_lines.append(f"GEMINI_API_KEY={key}\n")
-        with open(env_path, "w", encoding="utf-8") as f:
-            f.writelines(new_lines)
-    load_dotenv(override=True)
 
 
 # --- Geography ------------------------------------------------------------

@@ -4,6 +4,7 @@
 
 ### A Multi-Agent, Scientifically Guarded Framework for Satellite-Based Crop Monitoring and Pre-Sowing Planning in Maharashtra
 
+[![Tests](https://github.com/n-a-n-d-a-n/AgriSense/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/n-a-n-d-a-n/AgriSense/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-176B55)
 ![Streamlit](https://img.shields.io/badge/Frontend-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
@@ -246,7 +247,9 @@ Synthetic models are excluded from live decisions. Synthetic benchmarks cannot e
 
 ## Field workspace, assistant and reports
 
-Each field has a field identifier; planting records associate actual planting details with that parcel. Private workspace keys scope saved records and assessment history. Users can import/export planting JSON and revisit saved fields.
+A field identifier connects each parcel to its planting records and assessments. Open **My fields** to save or reopen a workspace. Copy the generated key from **Show private workspace key** and keep it private. Re-enter it after a page reload. Old `?ws=` links no longer open workspaces. Replace any such bookmarks and treat previously shared keys as exposed.
+
+The sidebar reads only the open workspace's assessments. Runs made without a workspace stay in that Streamlit session. The app leaves any legacy `history.json` file untouched and no longer displays it. Close a workspace before changing users. Save or export any pending work first.
 
 The Field Assistant implements three bounded tools:
 
@@ -392,12 +395,14 @@ Copy-Item .env.example .env
 |---|---|
 | `IMAGERY_PROVIDER` | `earth_search`, `sentinel_hub` or `auto`; select Earth Search for keyless live imagery |
 | `SENTINEL_HUB_CLIENT_ID`, `SENTINEL_HUB_CLIENT_SECRET` | Sentinel Hub OAuth credentials |
-| `GEMINI_API_KEY` | Optional Gemini reporting/assistant |
+| `GEMINI_API_KEY` | Optional operator-managed reporting and assistant key. Set on the server before startup |
 | `AGRISENSE_TEMPLATE_REPORT_ONLY` | Set `1` to force deterministic reporting |
 | `ALLOW_LIVE_FALLBACK_TO_MOCK` | Set `false` to disable synthetic fallback |
 | `RESTRICT_TO_MAHARASHTRA` | Geographic restriction configuration |
 | `DATA_GOV_IN_API_KEY` | Live Agmarknet price quotes |
 | `AGRISENSE_CROP_CLASSIFIER`, `AGRISENSE_CROP_MODEL` | Optional Random Forest selection and model path |
+| `AGRISENSE_ACCOUNTS_FILE` | Optional account registry path for shared installations |
+| `ALERT_ACCOUNT` | Owner whose workspaces the scheduled job checks in shared mode |
 | `AGRISENSE_DATA_DIR` | Alternative directory for local field data |
 | `AGRISENSE_PUBLIC_URL` | Reachable URL for read-only QR snapshots |
 | `ALERT_WORKSPACE_KEY`, `ALERT_RISK_THRESHOLD`, `ALERT_NDVI_MARGIN` | Scheduled alert scope and thresholds |
@@ -405,6 +410,25 @@ Copy-Item .env.example .env
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_TO_NUMBER` | Optional SMS/WhatsApp delivery |
 
 Never commit `.env`, credentials, workspace keys, saved private field records or the virtual environment.
+
+### Optional sign-in for shared installations
+
+By default AgriSense runs locally without an account. Keep that mode on a trusted single-user machine. Configure **both** Streamlit and FastAPI before sharing an installation.
+
+1. In a private terminal, run `python -m scripts.issue_token` once per account. Give the private access token only to its owner. Use generated random tokens, never human passwords.
+2. Create an `accounts.json` file outside this repository. Replace the placeholder below with the **digest** printed by the command. Use a unique, permanent account ID with 1–48 lowercase letters, digits, underscores or hyphens. Restrict file permissions to operators and the app.
+3. Set `AGRISENSE_ACCOUNTS_FILE` to its absolute path for both services and restart them. An unreadable or invalid configured file blocks access. Leaving the variable unset selects local mode.
+4. Sign in with the account token, then open a workspace with its separate key. For API calls, send `Authorization: Bearer <account-token>` on every business endpoint. The two workspace reads also require `X-Workspace-Key`.
+
+```json
+{
+  "demo_team": "<64 lowercase hexadecimal characters from scripts.issue_token>"
+}
+```
+
+Each account has a separate data directory for fields, assessments, alerts and snapshots. QR links in shared mode require the originating account. Existing local data stays separate. Export planting JSON before switching modes, then import it under the intended account. This transfers planting records only. Keep a backup of the original data for past observations.
+
+To rotate a token, replace its digest under the same account ID. Removing an entry revokes access on the next API request or Streamlit rerun. Never reassign a previous ID to another person. Use **Sign out** to clear session state. Account tokens are operator-managed and have no automatic expiry. Public hosting also needs HTTPS, request limits, backups and operational monitoring.
 
 ## REST API
 
@@ -453,7 +477,13 @@ docker compose up --build -d
 - Both host ports bind to loopback by default.
 - The services share a persistent `field-data` volume.
 
-For a VPS deployment, place both services behind a secured HTTPS reverse proxy with WebSocket support for Streamlit. Protect operator access, inject service credentials securely, set `AGRISENSE_PUBLIC_URL`, and back up persistent records. The workspace key is not a complete production authentication system.
+For shared mode, set the host path in `AGRISENSE_ACCOUNTS_FILE` and use the override file. Both containers must be able to read the mounted registry. Recreate them after replacing the file. Keep the loopback bindings and configure an HTTPS reverse proxy with WebSocket support for Streamlit.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.shared.yml up --build -d
+```
+
+Compose uses `.env` for interpolation. Pass any optional provider credentials explicitly to the appropriate services at runtime. The image excludes `.env`.
 
 ### Scheduled monitoring
 
@@ -467,7 +497,7 @@ For the Docker deployment:
 docker compose exec -T app python -m scripts.run_alerts
 ```
 
-Run against the same data directory as the interactive application. The example `.github/workflows/alerts.yml` requires an opted-in persistent self-hosted runner. External notifications require the corresponding channel configuration.
+Run against the same data directory as the interactive application. For shared mode, set `ALERT_ACCOUNT` to one configured owner and run a separate job per account with the correct notification recipient. The example `.github/workflows/alerts.yml` requires an opted-in persistent self-hosted runner. External notifications require the corresponding channel configuration.
 
 ## Testing and evaluation
 
@@ -519,7 +549,7 @@ All members share responsibility for research, integration, testing and document
 - Offline district boundaries are approximate.
 - Synthetic tests are useful for regression checks, not field-validated model accuracy.
 - Vegetation indices cannot establish exact crop disease, nutrient deficiencies or damage causation on their own.
-- Local persistence and workspace keys require additional security controls for production use.
+- Local JSON storage is intended for small installations. Concurrent writers can overwrite changes. Shared mode adds account boundaries but still requires operator-managed tokens.
 
 Potential extensions include independent labelled field validation, higher-quality district boundary datasets, expanded sourced rule coverage, stronger authentication, scalable storage and production observability. These are proposed improvements, not claimed implemented features.
 
