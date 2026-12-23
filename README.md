@@ -50,6 +50,21 @@ The [demo](scripts/demo_planning.py) skips online geocoding and runs the [planni
 
 This example uses the [Pune district calendar](utils/crop_planner.py) from ICAR-CRIDA section 1.12. It excludes variety-specific guidance and live advisories. A calendar match alone cannot establish field suitability.
 
+### Read the planning trace
+
+The [planning graph](agents/planning_graph.py) records the route it takes. Compare the steps after `evaluate_rules` across the three demo runs.
+
+```mermaid
+flowchart TD
+    A[Resolve district] --> B[Retrieve calendar rules]
+    B --> C[Evaluate rules]
+    C -->|Irrigation unknown| D[Ask about irrigation]
+    C -->|Irrigation supplied in demo| E[Generate explanation]
+    D --> E
+```
+
+The script runs three independent cases. In the first case, `ask_followup` records a question and the graph still generates an explanation. The script supplies the two possible answers in separate runs. It raises an error if Rabi jowar is missing or explanation validation fails.
+
 ### When should the system withhold a crop prediction?
 
 A field can have a measurable vegetation index and still lack enough evidence to identify a crop. Run these checks after installing the Python dependencies.
